@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Build the Hjemmeplan PWA (index.html) from the Claude artifact page (src/artifact.html).
+
+Swaps Claude's storage for Supabase (tables hp_*), adds sign-in, household code,
+install metadata and realtime sync. Run: python3 build.py
+"""
+import pathlib, re
+D = pathlib.Path(__file__).resolve().parent
+s = (D / "src" / "artifact.html").read_text()
+
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, a[:80]
+    s = s.replace(a, b)
+
+rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
+rep('<title>Hjemmeplan</title>', '''<title>Hjemmeplan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b1f3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hjemmeplan">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">''')
+s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
+rep('header{background:var(--top);color:var(--topink);padding:18px 16px 22px}',
+    'header{background:var(--top);color:var(--topink);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 22px}')
+
+# sign-in + household screens
+rep('<div id="sheet">', '''<div id="gate" hidden>
+<style>
+#gate{position:fixed;inset:0;z-index:30;background:var(--top);color:var(--topink);display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:380px}
+#gate h1{font-size:44px;margin-bottom:6px}
+#gate p{opacity:.85;margin:0 0 16px}
+#gate label{display:block;font-size:14px;margin:10px 0 4px;opacity:.85}
+#gate input{width:100%;height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:0 14px;font-size:16px}
+#gate .row{margin-top:16px}
+#gate .btn{flex:1}
+#gate .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#gate .err{min-height:22px;color:#ffc7b3;font-size:14px;margin-top:10px}
+</style>
+<form id="lgForm">
+  <h1>Hjemmeplan</h1>
+  <p>Middager, handlelister, budsjett og husarbeid, delt mellom dere to.</p>
+  <label for="lgMail">E-post</label><input id="lgMail" type="email" autocomplete="email" required>
+  <label for="lgPw">Passord</label><input id="lgPw" type="password" autocomplete="current-password" minlength="6" required>
+  <div class="row"><button class="btn" id="lgIn">Logg inn</button><button type="button" class="btn g" id="lgUp">Lag bruker</button></div>
+  <div class="err" id="lgErr" role="alert"></div>
+</form>
+<form id="hhForm" hidden>
+  <h1>Bli med</h1>
+  <p>Har samboeren din allerede laget husholdningen? Skriv inn koden hen ser under Budsjett → Innstillinger. Hvis ikke, lag en ny.</p>
+  <label for="hhCode">Husholdningskode</label><input id="hhCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="F.eks. A1B2C3">
+  <div class="row"><button class="btn" id="hhJoin">Bli med</button><button type="button" class="btn g" id="hhNew">Lag ny husholdning</button></div>
+  <div class="err" id="hhErr" role="alert"></div>
+  <button type="button" class="btn g" id="hhOut" style="margin-top:18px;width:100%">Logg ut</button>
+</form>
+</div>
+<div id="sheet">''')
+
+# Supabase storage
+start = s.index('const boot=async()=>{')
+end = s.index('\n};\n', start) + len('\n};\n')
+s = s[:start] + r'''let sb=null,HH=null;
+async function sbWrite(col,id,data,op){
+  // show the change at once, then save
+  if(op==='delete'){const o={...S[col]};delete o[id];S[col]=o}
+  else S[col]={...S[col],[id]:op==='update'?merge(S[col][id]||{},data):data};
+  render();
+  let r;
+  if(op==='delete')r=await sb.from('hp_docs').delete().eq('household',HH.id).eq('col',col).eq('id',id);
+  else if(op==='update')r=await sb.rpc('hp_patch',{p_col:col,p_id:id,p_patch:data});
+  else r=await sb.from('hp_docs').upsert({household:HH.id,col,id,data,updated_at:new Date().toISOString()});
+  if(r.error){toast('Kunne ikke lagre. Sjekk nettet.');loadAll()}
+}
+async function loadAll(){
+  const rows=[];
+  for(let f=0;;f+=1000){
+    const{data,error}=await sb.from('hp_docs').select('col,id,data').eq('household',HH.id).range(f,f+999);
+    if(error)throw error;rows.push(...data);if(data.length<1000)break;
+  }
+  const n={plan:{},checks:{},chores:{},extras:{},spend:{},settings:{}};
+  rows.forEach(r=>{if(n[r.col])n[r.col][r.id]=r.data});
+  Object.assign(S,n);Object.keys(S).forEach(c=>loaded[c]=true);
+  lsSet('hjemmeplan-cache',JSON.stringify(S));
+  setSync('Delt og synkronisert');render();
+}
+async function startHH(h){
+  HH=h;$('#gate').hidden=true;mode='sb';
+  try{Object.assign(S,JSON.parse(lsGet('hjemmeplan-cache')||'{}'))}catch(e){}
+  render();
+  try{await loadAll()}catch(e){setSync('Uten nett: viser siste kopi')}
+  sb.channel('hp-'+h.id).on('postgres_changes',{event:'*',schema:'public',table:'hp_docs',filter:'household=eq.'+h.id},p=>{
+    const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!S[r.col])return;
+    if(p.eventType==='DELETE'){const o={...S[r.col]};delete o[r.id];S[r.col]=o}else S[r.col]={...S[r.col],[r.id]:r.data};
+    render();
+  }).subscribe(st=>{if(st==='SUBSCRIBED')loadAll().catch(()=>{})});
+  addEventListener('online',()=>loadAll().catch(()=>{}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll().catch(()=>{})});
+}
+const boot=async()=>{
+  const C=window.TK_CONFIG||{};
+  if(!window.supabase||!C.url){setSync('Mangler oppsett for databasen');return}
+  sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  const gate=$('#gate'),lg=$('#lgForm'),hh=$('#hhForm');
+  let started=false;
+  const afterLogin=async()=>{
+    if(started)return;started=true;
+    const{data:{user}}=await sb.auth.getUser();
+    const{data,error}=await sb.from('hp_members').select('household,hp_households(id,code)').eq('user_id',user&&user.id).maybeSingle();
+    if(!error&&data&&data.hp_households){startHH(data.hp_households);return}
+    gate.hidden=false;lg.hidden=true;hh.hidden=false;
+  };
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)afterLogin();else{gate.hidden=false;setSync('Ikke logget inn')}
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ev==='SIGNED_IN')afterLogin();if(ev==='SIGNED_OUT')location.reload()});
+  const msg=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'Feil e-post eller passord.':/already registered/i.test(m)?'Det finnes allerede en bruker med denne e-posten. Trykk «Logg inn».':/Password/i.test(m)?'Passordet må ha minst 6 tegn.':/ukjent kode/i.test(m)?'Fant ingen husholdning med den koden.':/fetch|network/i.test(m)?'Får ikke kontakt. Sjekk nettet.':m};
+  lg.addEventListener('submit',async e=>{e.preventDefault();$('#lgErr').textContent='Logger inn …';
+    const{error}=await sb.auth.signInWithPassword({email:$('#lgMail').value.trim(),password:$('#lgPw').value});
+    $('#lgErr').textContent=error?msg(error):''});
+  $('#lgUp').addEventListener('click',async()=>{if(!lg.reportValidity())return;$('#lgErr').textContent='Lager bruker …';
+    const{data,error}=await sb.auth.signUp({email:$('#lgMail').value.trim(),password:$('#lgPw').value});
+    $('#lgErr').textContent=error?msg(error):data.session?'':'Sjekk e-posten din for å bekrefte brukeren, og logg så inn.'});
+  hh.addEventListener('submit',async e=>{e.preventDefault();const c=$('#hhCode').value.trim();if(!c){$('#hhErr').textContent='Skriv inn koden.';return}
+    $('#hhErr').textContent='Kobler til …';const{data,error}=await sb.rpc('hp_join',{p_code:c});
+    if(error)$('#hhErr').textContent=msg(error);else startHH(data)});
+  $('#hhNew').addEventListener('click',async()=>{$('#hhErr').textContent='Lager husholdning …';const{data,error}=await sb.rpc('hp_create');
+    if(error)$('#hhErr').textContent=msg(error);else{startHH(data);setTimeout(()=>toast('Husholdningskoden er '+data.code+'. Gi den til samboeren.'),400)}});
+  $('#hhOut').addEventListener('click',()=>sb.auth.signOut());
+  document.addEventListener('click',e=>{if(e.target.closest('#logout'))sb.auth.signOut()});
+};
+''' + s[end:]
+
+rep("  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}",
+    "  if(mode==='sb')return sbWrite(col,id,data,op);\n  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}")
+rep('''<div class="card"><b>Slik deler dere planen</b><p class="note">Trykk Del på denne siden i claude.ai og inviter samboeren med e-post, med tilgang som kan redigere. Da ser dere den samme planen og avkrysningene på begge telefonene. Legg siden til på hjemskjermen fra nettleserens meny, så åpnes den som en app.</p></div>''',
+    '''<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Legg appen til på hjemskjermen (Del → Legg til på Hjem-skjerm på iPhone), så åpnes den i fullskjerm.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
+
+rep('<script>\n{', '<script src="config.js"></script>\n<script src="supabase.js"></script>\n<script>\n{')
+rep('route();\nboot();\n}\n</script>', 'route();\nboot();\n}\nif("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));\n</script>')
+(D / "index.html").write_text(s)
+print("wrote", len(s))
