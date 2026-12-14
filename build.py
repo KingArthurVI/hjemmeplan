@@ -25,8 +25,8 @@ rep('<title>Hjemmeplan</title>', '''<title>Hjemmeplan</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">''')
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
-rep('header{background:var(--top);color:var(--topink);padding:18px 16px 22px}',
-    'header{background:var(--top);color:var(--topink);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 22px}')
+rep('header{background:var(--top);color:var(--topink);padding:12px 16px 14px}',
+    'header{background:var(--top);color:var(--topink);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px}')
 
 # sign-in + household screens
 rep('<div id="sheet">', '''<div id="gate" hidden>
