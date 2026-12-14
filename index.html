@@ -90,6 +90,16 @@ nav a.on{color:var(--accink)}
 .ch .s{font-size:13px;color:var(--mut)}
 .ch .s.bad{color:var(--bad);font-weight:600}
 .ch .s.due{color:var(--accink);font-weight:600}
+.room{margin-bottom:8px}
+.room summary,.decl summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:48px;padding:6px 4px;font-weight:700}
+.room summary::-webkit-details-marker,.decl summary::-webkit-details-marker{display:none}
+.room summary::after,.decl summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .15s}
+.room[open] summary::after,.decl[open] summary::after{transform:rotate(90deg)}
+.room summary span:first-child{flex:1;font-family:Fraunces,Georgia,serif;font-size:19px}
+.room .cnt{color:var(--accink);font-size:14px}
+.room .mut{font-weight:500}
+.decl summary{padding:0}
+.decl .it label b{font-weight:700}
 .who{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:13px;min-height:32px}
 form.f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 form.f input,form.f select,.fi{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;flex:1 1 8em}
@@ -210,16 +220,89 @@ const BASIS=[
 ['Havregryn','m',2,'kg',30,'B'],['Kaffe','m',2,'pk',75,'B'],['Knekkebrød','m',2,'pk',35,'B'],
 ['Oppvasktabletter','m',1,'pk',90,'X'],['Tøyvask','m',1,'pk',80,'X'],['Toalettpapir','m',1,'pk',80,'X'],['Søppelposer','m',1,'rull',30,'X']
 ];
-/* Husarbeid: [id, navn, dager mellom, standard ansvarlig 0/1/2=begge] */
+/* Rommene i huset, i rekkefølgen man går gjennom dem */
+const ROOMS=[['stue','Stue og TV-stue'],['kjokken','Kjøkken'],['gang','Gang og garderobe'],['wc','Toalett nede'],['bod','Bod'],['trapp','Trapp og gang oppe'],['barn','Barnerom'],['sov','Hovedsoverom'],['gjest','Gjesterom'],['bad','Bad'],['annet','Annet']];
+const roomName=r=>(ROOMS.find(x=>x[0]===r)||ROOMS[ROOMS.length-1])[1];
+/* Husarbeid: [id, navn, dager mellom, standard ansvarlig 0/1/2=begge, rom, minutter] */
 const CH=[
-['oppvask','Oppvask / tømme oppvaskmaskinen',1,2],['benk','Rydde og tørke kjøkkenbenk',1,2],['rydd','Ti minutter rydding i stua',1,2],
-['stov','Støvsuge hele huset',7,0],['gulv','Vaske gulv',7,1],['bad','Vaske bad (do, vask, speil)',7,1],['sopla','Tømme søppel og pant',7,0],
-['klaer','Klesvask',3,2],['stov2','Tørke støv',7,0],['kjol','Sjekke kjøleskapet og bruke opp rester',7,1],['hand','Skifte håndklær',7,1],
-['seng','Skifte sengetøy',14,2],['dusj','Vaske dusj grundig',14,0],
-['kjol2','Vaske kjøleskapet',30,1],['ovn','Rengjøre ovn og mikro',30,0],['sluk','Rense sluk',30,0],['kalk','Avkalke vannkoker og kaffetrakter',30,1],
-['vindu','Vaske vinduer',90,2],['vifte','Rengjøre filteret i kjøkkenviften',90,0],['madr','Snu madrassen',90,2]
+/* Stue og TV-stue: hjørnesofa, salongbord, to lyse ryetepper, spisebord, vitrineskap, varmepumpe og mange planter */
+['rydd','Kveldsrunde: salongbord, pledd og puter, sko i gangen, bær opp trappekurven',1,2,'stue',10],
+['stov','Støvsuge stue, spisestue, kjøkken og gang',3,0,'stue',20],
+['gulv','Vaske gulv i hele første etasje',7,1,'stue',25],
+['stov2','Tørke støv på TV-benk, hyller og vinduskarmer',7,0,'stue',10],
+['planter','Vanne plantene (stue, gang og kjøkken)',7,1,'stue',10],
+['sofa','Støvsuge sofaen og under putene',14,0,'stue',10],
+['teppe','Støvsuge teppene grundig fra begge sider',30,1,'stue',15],
+['vitrine','Tørke av vitrineskapet og glassdørene',30,1,'stue',10],
+['varmep','Rengjøre filteret i varmepumpa',30,0,'stue',10],
+['vindu','Vaske vinduer i første etasje',90,2,'stue',45],
+/* Kjøkken: hvite grepsfrie fronter, svart benkeplate, induksjon, ovn og vifte */
+['oppvask','Oppvask / tømme oppvaskmaskinen',1,2,'kjokken',10],
+['benk','Tørke kjøkkenbenk, koketopp og spisebord',1,2,'kjokken',5],
+['sopla','Tømme søppel og kildesortere',3,0,'kjokken',5],
+['kjol','Sjekke kjøleskapet og bruke opp rester',7,1,'kjokken',5],
+['fronter','Tørke fingermerker av de hvite skapfrontene',14,1,'kjokken',10],
+['kjol2','Vaske kjøleskapet',30,1,'kjokken',20],
+['ovn','Rengjøre ovn og mikro',30,0,'kjokken',20],
+['vifte','Vaske fettfilteret i kjøkkenviften (i oppvaskmaskinen)',30,0,'kjokken',5],
+['kalk','Avkalke vannkoker og kaffetrakter',30,1,'kjokken',10],
+['oppvf','Rense filteret i oppvaskmaskinen',30,0,'kjokken',5],
+/* Gang og garderobe */
+['matte','Riste dørmatta',7,0,'gang',2],
+['speil','Tørke speil, dørhåndtak og lysbrytere',14,1,'gang',10],
+['garderobe','Rydde garderoben og sortere bort det som ikke er i bruk',30,1,'gang',20],
+['royk','Teste røykvarslerne',90,0,'gang',5],
+/* Toalett nede */
+['wc1','Tørke vask, speil og toalettsete',3,1,'wc',5],
+['wc2','Vaske toalettet grundig og gulvet',7,0,'wc',15],
+['wc3','Fylle på dopapir og såpe, tømme bøtta',7,1,'wc',3],
+/* Bod: kjøleskap, fryseboks, pant og vaskeutstyr */
+['pant','Pante flasker og bokser',14,0,'bod',15],
+['frys','Sjekke fryseboksen og skrive ned hva som finnes',30,1,'bod',10],
+['bod','Rydde boden og sette ting tilbake på hyllene',30,2,'bod',15],
+['avrim','Avrime fryseboksen',180,2,'bod',60],
+/* Trapp og gang oppe */
+['trapp','Støvsuge trappa og gangen oppe',7,0,'trapp',10],
+['rekk','Tørke av rekkverket og spilene',30,1,'trapp',15],
+/* Barnerom */
+['stell','Fylle på stellebordet (bleier, kluter, krem)',7,1,'barn',5],
+['barn2','Støvsuge og tørke støv på barnerommet',7,0,'barn',10],
+['barnseng','Skifte sengetøy på barnerommet',14,1,'barn',10],
+['barnkl','Sortere ut klær som er blitt for små',30,1,'barn',15],
+['leker','Vaske leker og stellematte',30,0,'barn',15],
+/* Hovedsoverom */
+['reseng','Morgenrunde oppe: re senga, lufte, klær i kurven og ting på plass på barnerommet',1,2,'sov',5],
+['sov2','Støvsuge soverommet',7,0,'sov',10],
+['seng','Skifte sengetøy',14,2,'sov',15],
+['panel','Tørke støv på panel, lister og lampeskinnene',30,1,'sov',15],
+['madr','Snu madrassen',90,2,'sov',5],
+/* Gjesterom: holde det ryddig etter ryddeplanen */
+['gjest1','Ti minutter på gjesterommet: ingenting blir liggende der',7,2,'gjest',10],
+['gjest2','Kjøre bort gi bort-posen (Fretex, UFF eller Finn)',30,0,'gjest',20],
+/* Bad: dusjkabinett, vaskemaskin, toalett og servant */
+['bad1','Tørke servant, speil og kran',3,1,'bad',5],
+['klaer','Klesvask: sette på en maskin',2,2,'bad',5],
+['brett','Brette og legge bort ren klesvask samme dag',2,2,'bad',15],
+['bad','Vaske bad grundig (do, servant, gulv)',7,1,'bad',25],
+['hand','Skifte håndklær',7,1,'bad',3],
+['dusj','Vaske dusjkabinettet grundig',14,0,'bad',15],
+['sluk','Rense sluk',30,0,'bad',10],
+['vaskem','Rengjøre vaskemaskinen (filter, såpeskuff og gummipakning)',30,1,'bad',15]
 ];
-const FREQ={1:'Hver dag',3:'Annenhver/tredje dag',7:'Hver uke',14:'Annenhver uke',30:'Hver måned',90:'Hver tredje måned'};
+const FREQ={1:'Hver dag',2:'Annenhver dag',3:'Hver tredje dag',7:'Hver uke',14:'Annenhver uke',30:'Hver måned',90:'Hver tredje måned',180:'Hvert halvår'};
+/* Ryddeplan for gjesterommet: [id, økt, hva] */
+const DECL=[
+['g1','Forbered (10 min)','Legg fire poser eller esker i døra: Beholde, Gi bort/selge, Kaste, Hører til et annet rom. Ta med en søppelsekk og sett en timer på 30 minutter.'],
+['g2','Tøm senga (30 min)','Ta alle klærne av senga. Skittent i skittentøykurven på badet, rent brettes eller henges opp med en gang. Målet er en tom seng.'],
+['g3','Tørkestativet (10 min)','Ta ned alt som er tørt, brett det og legg det på plass. Brett sammen stativet og gi det en fast plass.'],
+['g4','Posene og bagene på gulvet (30 min)','Tøm én pose om gangen og sorter i de fire posene. Behold et par bæreposer, resten går til gjenbruk.'],
+['g5','Barneutstyr (20 min)','Babyklær, sideseng og utstyr som skal brukes flyttes til barnerommet. Det som er for lite går i Gi bort/selge.'],
+['g6','Kommoden og overflatene (15 min)','Tøm toppen av kommoden og nattbordet. La bare det som skal stå der ligge igjen.'],
+['g7','Støvsuger og løse ting (10 min)','Støvsugeren får fast plass i boden. Bær ut alt i Hører til et annet rom og legg det der det hører hjemme.'],
+['g8','Gå gjennom klærne (45 min)','Klær dere ikke har brukt på et år går i Gi bort/selge. Det som skal selges legges ut på Finn samme uke.'],
+['g9','Kjør det bort (30 min)','Kjør Gi bort-posen til Fretex eller en UFF-container, og søppelet til søppel eller gjenvinning. Ikke la posene bli stående.'],
+['g10','Gjør rent og re opp (30 min)','Støvsug, vask gulvet, tørk støv og re opp senga med rent sengetøy. Gjesterommet er ferdig.']
+];
 const DOW=['Søn','Man','Tir','Ons','Tor','Fre','Lør'];
 const MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 
@@ -236,6 +319,7 @@ const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.g
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const hsh=t=>[...String(t)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const rec=id=>R.find(r=>r.id===id)||(RX[id]?{id,...RX[id],m:[0,0,0,0],i:[],s:[]}:null);
 const rCost=r=>r.i.reduce((s,[k,q])=>s+I[k][2]*q,0);
 const fmtQ=(q,u)=>u==='g'?(q>=1000?(q/1000).toFixed(1).replace('.',',')+' kg':Math.round(q)+' g'):(u==='dl'?(Math.round(q*10)/10).toString().replace('.',',')+' dl':Math.ceil(q-1e-9)+' '+u);
@@ -376,9 +460,11 @@ function monthCost(mk){
 /* ---------- Husarbeid ---------- */
 function chores(){
   const t=ymd(today());
-  const list=CH.map(([id,n,f,w])=>({id,n,f,w,custom:false,...(S.chores[id]||{})}));
-  Object.entries(S.chores).forEach(([id,v])=>{if(v.custom)list.push({id,n:String(v.n||''),f:Number(v.f)||7,w:2,...v})});
-  list.forEach(c=>{c.due=c.last?daysBetween(t,ymd(addD(pd(c.last),c.f))):0;c.w=Number(c.w)||0});
+  const list=CH.map(([id,n,f,w,r,mi])=>({id,n,f,w,r,mi,custom:false,...(S.chores[id]||{})}));
+  Object.entries(S.chores).forEach(([id,v])=>{if(v.custom)list.push({id,n:String(v.n||''),w:2,r:'annet',mi:10,...v,f:Number(v.f)||7})});
+  /* Oppgaver som aldri er gjort fordeles utover perioden sin, så ikke alt forfaller samme dag */
+  const ep=daysBetween('2026-01-05',t);
+  list.forEach(c=>{c.f=Number(c.f)||7;c.due=c.last?daysBetween(t,ymd(addD(pd(c.last),c.f))):(c.f-((ep+hsh(c.id))%c.f))%c.f;c.w=Number(c.w)||0;if(!ROOMS.some(x=>x[0]===c.r))c.r='annet'});
   return list.sort((a,b)=>a.due-b.due||a.f-b.f);
 }
 function doneChore(c){
@@ -387,11 +473,11 @@ function doneChore(c){
   write('chores',c.id,{last:t,prev:c.last||'',by:meName()},'update');
 }
 const whoTxt=w=>w===2?'Begge':names()[w];
-const dueTxt=c=>!c.last?['Ikke gjort ennå','due']:c.due<0?['Forfalt '+(-c.due)+' d','bad']:c.due===0?['I dag','due']:c.due===1?['I morgen','']:['Om '+c.due+' dager',''];
+const dueTxt=c=>!c.last&&c.due<=0?['Ikke gjort ennå','due']:c.due<0?['Forfalt '+(-c.due)+' d','bad']:c.due===0?['I dag','due']:c.due===1?['I morgen','']:['Om '+c.due+' dager',''];
 
 /* ---------- Visning ---------- */
 const views=['i-dag','middager','handel','hus','budsjett'];
-let view='i-dag',curM=mkey(today()),curW=monday(today()),shopKind='u',choreFilter='alle',pending=false;
+let view='i-dag',curM=mkey(today()),curW=monday(today()),shopKind='u',choreFilter='alle',choreView='rom',pending=false;
 function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));render(true);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function render(force){
@@ -418,7 +504,7 @@ function vToday(){
   h+=`</div>`;
   h+=`<div class="card"><b>I morgen:</b> ${tm?esc(tm.n):'ikke planlagt'}${thaw.length?`<p class="note" style="margin-bottom:0">Husk å flytte fra fryseren til kjøleskapet i kveld: ${esc(thaw.join(', '))}</p>`:''}</div>`;
   h+=`<div class="bar" style="margin-top:22px"><h2>Husarbeid i dag</h2><a class="btn g s" href="#hus" style="display:inline-flex;align-items:center;text-decoration:none">Alle oppgaver</a></div>`;
-  h+=dueC.length?dueC.slice(0,8).map(chRow).join(''):`<p class="mut">Alt er gjort for i dag.</p>`;
+  h+=dueC.length?dueC.slice(0,8).map(chRow).join('')+(dueC.length>8?`<p class="note"><a href="#hus">${dueC.length-8} oppgaver til i dag</a></p>`:''):`<p class="mut">Alt er gjort for i dag.</p>`;
   h+=`<div class="card" style="margin-top:18px"><b>Budsjett ${MON[t.getMonth()]}</b><div class="meter"><i class="${sp>b?'over':''}" style="width:${Math.min(100,sp/b*100)}%"></i></div><div class="mut">Brukt ${kr(sp)} av ${kr(b)} · planen anslår ${kr(mc.tot)}</div></div>`;
   return h;
 }
@@ -477,19 +563,49 @@ function vShop(){
 }
 function chRow(c){
   const[s,cl]=dueTxt(c);
-  return`<div class="ch"><div><div class="n">${esc(c.n)}</div><div class="s ${cl}">${s} · ${FREQ[c.f]||'Hver '+c.f+'. dag'}${c.last&&c.by?' · sist: '+esc(c.by):''}</div></div><div class="row"><button class="who" data-a="who" data-k="${esc(c.id)}">${esc(whoTxt(c.w))}</button><button class="btn s${c.last===ymd(today())?' g':''}" data-a="done" data-k="${esc(c.id)}">${c.last===ymd(today())?'Angre':'Ferdig'}</button></div></div>`;
+  return`<div class="ch"><div><div class="n">${esc(c.n)}</div><div class="s ${cl}">${s} · ${FREQ[c.f]||'Hver '+c.f+'. dag'}${choreView==='rom'&&view==='hus'?'':' · '+esc(roomName(c.r))}${c.last&&c.by?' · sist: '+esc(c.by):''}</div></div><div class="row"><button class="who" data-a="who" data-k="${esc(c.id)}">${esc(whoTxt(c.w))}</button><button class="btn s${c.last===ymd(today())?' g':''}" data-a="done" data-k="${esc(c.id)}">${c.last===ymd(today())?'Angre':'Ferdig'}</button></div></div>`;
 }
 function vHus(){
   const all=chores().filter(c=>choreFilter==='alle'||c.w===2||c.w===meIdx);
   let h=`<div class="bar"><h2>Husarbeid</h2></div><div class="seg"><button data-a="cf" data-k="alle" class="${choreFilter==='alle'?'on':''}">Alle</button><button data-a="cf" data-k="mine" class="${choreFilter==='mine'?'on':''}">${meIdx>=0?'Mine ('+esc(meName())+')':'Mine'}</button></div>`;
   if(choreFilter==='mine'&&meIdx<0)h+=`<div class="banner">Trykk «Hvem er du?» øverst for å velge hvem som bruker denne telefonen.</div>`;
-  const grp=[['Nå',c=>c.due<=0],['Denne uka',c=>c.due>0&&c.due<=7],['Senere',c=>c.due>7]];
-  grp.forEach(([t,f])=>{const g=all.filter(f);if(g.length)h+=`<div class="wk">${t}</div>`+g.map(chRow).join('')});
+  h+=declCard();
+  h+=`<div class="seg"><button data-a="cv" data-k="rom" class="${choreView==='rom'?'on':''}">Rom for rom</button><button data-a="cv" data-k="tid" class="${choreView==='tid'?'on':''}">Når</button></div>`;
+  if(choreView==='rom'){
+    ROOMS.forEach(([r,rn])=>{
+      const g=all.filter(c=>c.r===r);if(!g.length)return;
+      const nd=g.filter(c=>c.due<=0).length,op=roomOpen[r]??nd>0;
+      h+=`<details class="room" data-r="${r}"${op?' open':''}><summary><span>${esc(rn)}</span><span class="${nd?'cnt':'mut'}">${nd?nd+' nå':'Alt gjort'}</span></summary>${g.map(chRow).join('')}</details>`;
+    });
+  }else{
+    const grp=[['Nå',c=>c.due<=0],['Denne uka',c=>c.due>0&&c.due<=7],['Senere',c=>c.due>7]];
+    grp.forEach(([t,f])=>{const g=all.filter(f);if(g.length)h+=`<div class="wk">${t}</div>`+g.map(chRow).join('')});
+  }
   h+=`<p class="note">Trykk på navnet for å bytte hvem som har ansvaret. «Ferdig» setter neste gang automatisk.</p>`;
-  h+=`<div class="card"><b>Ny oppgave</b><form class="f" data-f="chore"><input name="n" placeholder="F.eks. vanne planter" aria-label="Oppgave" maxlength="80" required><select name="f" aria-label="Hvor ofte">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${k==='7'?'selected':''}>${v}</option>`).join('')}</select><button class="btn">Legg til</button></form>`;
+  h+=loadCard();
+  h+=`<div class="card"><b>Ny oppgave</b><form class="f" data-f="chore"><input name="n" placeholder="F.eks. vanne planter" aria-label="Oppgave" maxlength="80" required><select name="r" aria-label="Rom">${ROOMS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><select name="f" aria-label="Hvor ofte">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${k==='7'?'selected':''}>${v}</option>`).join('')}</select><button class="btn">Legg til</button></form>`;
   const cu=all.filter(c=>c.custom);
-  if(cu.length)h+=cu.map(c=>`<div class="sp"><span>${esc(c.n)}</span><button class="btn g s" data-a="delc" data-k="${esc(c.id)}">Slett</button></div>`).join('');
+  if(cu.length)h+=cu.map(c=>`<div class="sp"><span>${esc(c.n)}<br><span class="mut">${esc(roomName(c.r))}</span></span><button class="btn g s" data-a="delc" data-k="${esc(c.id)}">Slett</button></div>`).join('');
   return h+`</div>`;
+}
+const roomOpen={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.r)roomOpen[d.dataset.r]=d.open;else if(d.classList&&d.classList.contains('decl'))declCard.open=d.open},true);
+/* Minutter per uke for hver av dere. «Begge» deles likt. */
+function loadCard(){
+  const n=names(),m=[0,0];
+  chores().forEach(c=>{const w=(Number(c.mi)||10)*7/c.f;if(c.w===2){m[0]+=w/2;m[1]+=w/2}else m[c.w]+=w});
+  const mx=Math.max(m[0],m[1],1),hm=v=>{v=Math.round(v/5)*5;return v>=60?Math.floor(v/60)+' t '+(v%60?v%60+' min':''):v+' min'};
+  return`<div class="card"><b>Fordeling per uke</b><p class="note">Omtrentlig tid hver av dere bruker på husarbeid i uka med dagens fordeling. Bytt ansvarlig på oppgavene hvis det blir skjevt.</p>${[0,1].map(i=>`<div class="wbar"><span>${esc(n[i])}</span><div><i style="width:${m[i]/mx*100}%"></i></div><span>${hm(m[i])}</span></div>`).join('')}</div>`;
+}
+function declCard(){
+  const chk=S.checks.gjesterom?.items||{},nd=DECL.filter(([id])=>chk[id]).length;
+  if(nd===DECL.length&&!declCard.open)return`<div class="card"><b>Gjesterommet er ryddet</b><p class="note">Hold det sånn med ti minutter i uka. <button class="btn g s" data-a="declopen">Vis ryddeplanen</button></p></div>`;
+  const next=DECL.find(([id])=>!chk[id]);
+  let h=`<details class="card decl"${declCard.open?' open':''}><summary><span><b>Ryddeplan for gjesterommet</b><br><span class="mut">${nd} av ${DECL.length} økter gjort${next?' · neste: '+esc(next[1].replace(/ \(.*/,'')):''}</span></span></summary><div class="meter"><i style="width:${nd/DECL.length*100}%"></i></div><p class="note">Ta én økt om gangen, gjerne én eller to i uka. Hver økt er kort nok til å gjøre ferdig samme dag.</p>`;
+  DECL.forEach(([id,t,d],i)=>{const on=!!chk[id];
+    h+=`<div class="it${on?' done':''}"><input type="checkbox" id="d-${id}" data-a="chk" data-k="${id}" data-l="gjesterom" ${on?'checked':''}><label for="d-${id}"><span><b>${i+1}. ${esc(t)}</b><br><span class="mut">${esc(d)}</span></span></label></div>`});
+  if(nd)h+=`<div class="row" style="margin-top:10px"><button class="btn g s" data-a="reset" data-l="gjesterom">Start planen på nytt</button></div>`;
+  return h+`</details>`;
 }
 function spentIn(mk){return Object.values(S.spend).filter(s=>String(s.d||'').slice(0,7)===mk).reduce((t,s)=>t+(Number(s.a)||0),0)}
 function vBud(){
@@ -545,6 +661,8 @@ document.addEventListener('click',async e=>{
   else if(a==='gen-yes'){closeSheet();write('plan',curM,{days:genMonth(curM)},'set');toast('Ny plan er laget')}
   else if(a==='kind'){shopKind=k;render(true)}
   else if(a==='cf'){choreFilter=k;render(true)}
+  else if(a==='cv'){choreView=k;render(true)}
+  else if(a==='declopen'){declCard.open=true;render(true)}
   else if(a==='done'){const c=chores().find(x=>x.id===k);if(c)doneChore(c)}
   else if(a==='who'){const c=chores().find(x=>x.id===k);if(c)write('chores',k,{w:(c.w+1)%3},'update')}
   else if(a==='delc')write('chores',k,null,'delete');
@@ -564,7 +682,7 @@ document.addEventListener('submit',e=>{
   const f=e.target;if(!f.dataset.f)return;e.preventDefault();
   const v=Object.fromEntries(new FormData(f));const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(f.dataset.f==='extra'&&v.n.trim())write('extras',id,{n:v.n.trim(),c:Number(v.c)||0,list:f.dataset.l,done:false},'set');
-  if(f.dataset.f==='chore'&&v.n.trim())write('chores','c'+id,{n:v.n.trim(),f:Number(v.f),custom:true,w:2},'set');
+  if(f.dataset.f==='chore'&&v.n.trim())write('chores','c'+id,{n:v.n.trim(),f:Number(v.f),r:v.r||'annet',custom:true,w:2},'set');
   if(f.dataset.f==='spend'&&Number(v.a)>0)write('spend',id,{a:Number(v.a),n:v.n.trim(),d:v.d||ymd(today()),by:meName()},'set').then(()=>toast('Lagret'));
   if(f.dataset.f==='set')write('settings','main',{names:[v.n0.trim()||'Person 1',v.n1.trim()||'Person 2'],budget:Number(v.b)||0},'set').then(()=>toast('Lagret'));
   f.reset();document.activeElement?.blur();setTimeout(()=>render(true),0);
