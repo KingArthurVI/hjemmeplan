@@ -53,7 +53,7 @@ rep('<div id="sheet">', '''<div id="gate" hidden>
 </form>
 <form id="hhForm" hidden>
   <h1>Bli med</h1>
-  <p>Har samboeren din allerede laget husholdningen? Skriv inn koden hen ser under Budsjett → Innstillinger. Hvis ikke, lag en ny.</p>
+  <p>Skriv inn koden fra samboeren (Budsjett → Deling), eller lag en ny.</p>
   <label for="hhCode">Husholdningskode</label><input id="hhCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="F.eks. A1B2C3">
   <div class="row"><button class="btn" id="hhJoin">Bli med</button><button type="button" class="btn g" id="hhNew">Lag ny husholdning</button></div>
   <div class="err" id="hhErr" role="alert"></div>
@@ -137,8 +137,8 @@ const boot=async()=>{
 
 rep("  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}",
     "  if(mode==='sb')return sbWrite(col,id,data,op);\n  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}")
-rep('''<div class="card"><b>Slik deler dere planen</b><p class="note">Trykk Del på denne siden i claude.ai og inviter samboeren med e-post, med tilgang som kan redigere. Da ser dere den samme planen og avkrysningene på begge telefonene. Legg siden til på hjemskjermen fra nettleserens meny, så åpnes den som en app.</p></div>''',
-    '''<div class="card"><b>Slik deler dere planen</b><p class="note">Husholdningskoden deres er <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b>. Samboeren åpner appen, lager sin egen bruker og skriver inn koden. Da ser dere alt likt, og endringer dukker opp på den andres telefon med en gang. Legg appen til på hjemskjermen (Del → Legg til på Hjem-skjerm på iPhone), så åpnes den i fullskjerm.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
+rep('''<div class="card"><b>Deling</b><p class="note">Del siden i claude.ai med samboeren, med redigeringstilgang.</p></div>''',
+    '''<div class="card"><b>Deling</b><p class="note">Husholdningskode: <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b><br>Samboeren lager bruker og skriver inn koden.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
 
 rep('<script>\n{', '<script src="config.js"></script>\n<script src="supabase.js"></script>\n<script>\n{')
 rep('route();\nboot();\n}\n</script>', 'route();\nboot();\n}\nif("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));\n</script>')
