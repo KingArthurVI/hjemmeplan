@@ -18,5 +18,6 @@ $$ select household from public.hp_members where user_id = auth.uid() $$;
 create policy hp_households_read on public.hp_households for select to authenticated using (id = (select public.hp_my_household()));
 create policy hp_members_read on public.hp_members for select to authenticated using (household = (select public.hp_my_household()));
 create policy hp_docs_all on public.hp_docs for all to authenticated using (household = (select public.hp_my_household())) with check (household = (select public.hp_my_household()));
--- hp_create(), hp_join(code), hp_deep_merge(a,b) and hp_patch(col,id,patch): see the migration in the Supabase dashboard.
+-- hp_create(), hp_deep_merge(a,b) and hp_patch(col,id,patch): see the migration in the Supabase dashboard.
+-- hp_join(code): see hp_join_maks_to.sql (at most two members per household).
 alter publication supabase_realtime add table public.hp_docs;

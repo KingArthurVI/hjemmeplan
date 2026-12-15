@@ -65,17 +65,43 @@ rep('<div id="sheet">', '''<div id="gate" hidden>
 # Supabase storage
 start = s.index('const boot=async()=>{')
 end = s.index('\n};\n', start) + len('\n};\n')
-s = s[:start] + r'''let sb=null,HH=null;
+s = s[:start] + r'''let sb=null,HH=null,UID=null;
+/* Endringer vises med en gang og legges i en kø på telefonen. Køen sendes i rekkefølge, og blir liggende
+   til dere er på nett igjen (f.eks. i butikken uten dekning), også om appen lukkes. */
+const QK='hjemmeplan-queue';
+let Q=[];try{Q=JSON.parse(lsGet(QK)||'[]');if(!Array.isArray(Q))Q=[]}catch(e){Q=[]}
+const saveQ=()=>lsSet(QK,JSON.stringify(Q));
+const saveCache=()=>lsSet('hjemmeplan-cache',JSON.stringify(S));
+function applyOp(o){
+  if(o.op==='delete'){const x={...S[o.col]};delete x[o.id];S[o.col]=x}
+  else S[o.col]={...S[o.col],[o.id]:o.op==='update'?merge(S[o.col][o.id]||{},o.data):o.data};
+}
+const netErr=e=>!navigator.onLine||!e||!e.code||/fetch|network|load failed|timed? ?out/i.test(String(e.message||e));
+function syncState(){setSync(Q.length?(Q.length===1?'1 endring':Q.length+' endringer')+' venter på nett':'Delt og synkronisert')}
+let flushing=false;
+async function flush(){
+  if(flushing||!HH||!Q.length){if(!flushing)syncState();return}
+  flushing=true;let failed=false;
+  try{
+    while(Q.length){
+      const o=Q[0];let r;
+      try{
+        if(o.op==='delete')r=await sb.from('hp_docs').delete().eq('household',HH.id).eq('col',o.col).eq('id',o.id);
+        else if(o.op==='update')r=await sb.rpc('hp_patch',{p_col:o.col,p_id:o.id,p_patch:o.data});
+        else r=await sb.from('hp_docs').upsert({household:HH.id,col:o.col,id:o.id,data:o.data,updated_at:new Date().toISOString()});
+      }catch(e){r={error:e}}
+      if(r.error&&netErr(r.error)){if(!flush.warned){flush.warned=true;toast('Uten nett. Endringene lagres når dere er på nett igjen.')}return}
+      Q.shift();saveQ();
+      if(r.error){failed=true;console.warn(r.error)}
+    }
+    flush.warned=false;
+  }finally{flushing=false;syncState()}
+  if(failed){toast('En endring kunne ikke lagres.');loadAll().catch(()=>{})}
+}
 async function sbWrite(col,id,data,op){
-  // show the change at once, then save
-  if(op==='delete'){const o={...S[col]};delete o[id];S[col]=o}
-  else S[col]={...S[col],[id]:op==='update'?merge(S[col][id]||{},data):data};
-  render();
-  let r;
-  if(op==='delete')r=await sb.from('hp_docs').delete().eq('household',HH.id).eq('col',col).eq('id',id);
-  else if(op==='update')r=await sb.rpc('hp_patch',{p_col:col,p_id:id,p_patch:data});
-  else r=await sb.from('hp_docs').upsert({household:HH.id,col,id,data,updated_at:new Date().toISOString()});
-  if(r.error){toast('Kunne ikke lagre. Sjekk nettet.');loadAll()}
+  const o={col,id,data,op};
+  applyOp(o);Q.push(o);saveQ();saveCache();render();
+  await flush();
 }
 async function loadAll(){
   const rows=[];
@@ -85,22 +111,26 @@ async function loadAll(){
   }
   const n={plan:{},checks:{},chores:{},extras:{},spend:{},settings:{}};
   rows.forEach(r=>{if(n[r.col])n[r.col][r.id]=r.data});
-  Object.assign(S,n);Object.keys(S).forEach(c=>loaded[c]=true);
-  lsSet('hjemmeplan-cache',JSON.stringify(S));
-  setSync('Delt og synkronisert');render();
+  Object.assign(S,n);Q.forEach(applyOp);Object.keys(S).forEach(c=>loaded[c]=true);
+  saveCache();syncState();render();
+  if(Q.length)flush();
 }
 async function startHH(h){
   HH=h;$('#gate').hidden=true;mode='sb';
+  lsSet('hjemmeplan-hh',JSON.stringify({id:h.id,code:h.code,uid:UID}));
   try{Object.assign(S,JSON.parse(lsGet('hjemmeplan-cache')||'{}'))}catch(e){}
   render();
   try{await loadAll()}catch(e){setSync('Uten nett: viser siste kopi')}
   sb.channel('hp-'+h.id).on('postgres_changes',{event:'*',schema:'public',table:'hp_docs',filter:'household=eq.'+h.id},p=>{
     const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!S[r.col])return;
     if(p.eventType==='DELETE'){const o={...S[r.col]};delete o[r.id];S[r.col]=o}else S[r.col]={...S[r.col],[r.id]:r.data};
+    Q.filter(o=>o.col===r.col&&o.id===r.id).forEach(applyOp);
     render();
-  }).subscribe(st=>{if(st==='SUBSCRIBED')loadAll().catch(()=>{})});
-  addEventListener('online',()=>loadAll().catch(()=>{}));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll().catch(()=>{})});
+  }).subscribe(st=>{if(st==='SUBSCRIBED')flush().then(()=>loadAll()).catch(()=>{})});
+  const sync=()=>flush().then(()=>loadAll()).catch(()=>{});
+  addEventListener('online',sync);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+  setInterval(()=>{if(Q.length)flush()},20000);
 }
 const boot=async()=>{
   const C=window.TK_CONFIG||{};
@@ -110,15 +140,19 @@ const boot=async()=>{
   let started=false;
   const afterLogin=async()=>{
     if(started)return;started=true;
-    const{data:{user}}=await sb.auth.getUser();
-    const{data,error}=await sb.from('hp_members').select('household,hp_households(id,code)').eq('user_id',user&&user.id).maybeSingle();
+    // getSession leses fra telefonen, så appen åpner også uten nett
+    const{data:{session:ss}}=await sb.auth.getSession();UID=ss&&ss.user&&ss.user.id;
+    let cached=null;try{cached=JSON.parse(lsGet('hjemmeplan-hh')||'null')}catch(e){}
+    const{data,error}=await sb.from('hp_members').select('household,hp_households(id,code)').eq('user_id',UID).maybeSingle();
     if(!error&&data&&data.hp_households){startHH(data.hp_households);return}
+    if(error&&cached&&cached.uid===UID){startHH(cached);return}
+    if(error){started=false;setSync('Får ikke kontakt. Sjekk nettet.');setTimeout(afterLogin,5000);return}
     gate.hidden=false;lg.hidden=true;hh.hidden=false;
   };
   const{data:{session}}=await sb.auth.getSession();
   if(session)afterLogin();else{gate.hidden=false;setSync('Ikke logget inn')}
-  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ev==='SIGNED_IN')afterLogin();if(ev==='SIGNED_OUT')location.reload()});
-  const msg=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'Feil e-post eller passord.':/already registered/i.test(m)?'Det finnes allerede en bruker med denne e-posten. Trykk «Logg inn».':/Password/i.test(m)?'Passordet må ha minst 6 tegn.':/ukjent kode/i.test(m)?'Fant ingen husholdning med den koden.':/fetch|network/i.test(m)?'Får ikke kontakt. Sjekk nettet.':m};
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ev==='SIGNED_IN')afterLogin();if(ev==='SIGNED_OUT'){['hjemmeplan-queue','hjemmeplan-cache','hjemmeplan-hh'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}});
+  const msg=e=>{const m=String(e&&e.message||e);return/Invalid login/i.test(m)?'Feil e-post eller passord.':/already registered/i.test(m)?'Det finnes allerede en bruker med denne e-posten. Trykk «Logg inn».':/Password/i.test(m)?'Passordet må ha minst 6 tegn.':/ukjent kode/i.test(m)?'Fant ingen husholdning med den koden.':/full/i.test(m)?'Husholdningen har allerede to medlemmer.':/fetch|network/i.test(m)?'Får ikke kontakt. Sjekk nettet.':m};
   lg.addEventListener('submit',async e=>{e.preventDefault();$('#lgErr').textContent='Logger inn …';
     const{error}=await sb.auth.signInWithPassword({email:$('#lgMail').value.trim(),password:$('#lgPw').value});
     $('#lgErr').textContent=error?msg(error):''});
