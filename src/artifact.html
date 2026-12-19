@@ -406,7 +406,13 @@ const dinner=d=>{const k=ymd(d);return S.plan[k.slice(0,7)]?.days?.[k]};
 function genMonth(mk){
   const[y,m]=mk.split('-').map(Number),n=new Date(y,m,0).getDate();
   const shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
-  const pools={};['k','d','f','x'].forEach(c=>pools[c]={a:shuf(R.filter(r=>r.c===c)),i:0});
+  /* Retter med hjerte kommer dobbelt så ofte, retter med tommel ned kommer ikke med */
+  const sm=smak(),pools={};
+  ['k','d','f','x'].forEach(c=>{
+    let rs=R.filter(r=>r.c===c&&sm[r.id]!==-1);if(!rs.length)rs=R.filter(r=>r.c===c);
+    const a=shuf(rs.concat(rs.filter(r=>sm[r.id]===1)));
+    for(let i=1;i<a.length;i++)if(a[i].id===a[i-1].id){const j=a.findIndex((r,x)=>x>i&&r.id!==a[i].id);if(j>0)[a[i],a[j]]=[a[j],a[i]]}
+    pools[c]={a,i:0}});
   const slot=['k','k','d','k','f','x','d'];
   const days={};
   for(let i=1;i<=n;i++){const d=new Date(y,m-1,i),p=pools[slot[d.getDay()]];days[ymd(d)]=p.a[p.i++%p.a.length].id}
@@ -416,7 +422,19 @@ function genMonth(mk){
 function ensureNext(){
   const t=today();if(t.getDate()<20||!S.plan[mkey(t)])return;
   const nk=mkey(new Date(t.getFullYear(),t.getMonth()+1,1));if(S.plan[nk])return;
-  write('plan',nk,{days:genMonth(nk)},'set');toast('Plan for '+MON[Number(nk.slice(5))-1]+' er laget');
+  write('plan',nk,{days:newPlan(nk)},'set');toast('Plan for '+MON[Number(nk.slice(5))-1]+' er laget');
+}
+const smak=()=>S.settings.smak?.items||{};
+/* Ny plan bytter bare ut dagene som kommer. Har dere begynt å handle til denne uka, beholdes resten av uka også. */
+function keepUntil(){
+  const t=today(),w=shopStart(t),c=S.checks['u-'+ymd(w)]?.items||{};
+  const shopped=Object.values(c).some(Boolean)||Object.values(S.extras).some(v=>v.list==='u-'+ymd(w)&&v.done);
+  return ymd(shopped?addD(w,6):t);
+}
+function newPlan(mk){
+  const ku=keepUntil(),old=S.plan[mk]?.days||{},days=genMonth(mk);
+  Object.keys(days).forEach(k=>{if(k<=ku&&old[k])days[k]=old[k]});
+  return days;
 }
 function setDay(k,id){const mk=k.slice(0,7);if(S.plan[mk])write('plan',mk,{days:{[k]:id}},'update');else write('plan',mk,{days:{[k]:id}},'set')}
 
@@ -425,14 +443,26 @@ function listFor(kind,start,end){
   const agg={};
   for(let d=new Date(start);d<=end;d=addD(d,1)){const r=rec(dinner(d));if(!r)continue;
     for(const[k,q]of r.i){if(I[k][3]!==kind)continue;(agg[k]=agg[k]||{q:0,f:new Set()}).q+=q;agg[k].f.add(r.n)}}
-  const items=Object.entries(agg).map(([k,v])=>({key:k,n:I[k][0],sec:I[k][4],qt:packQ(k,v.q),c:v.q*I[k][2],for:[...v.f]}));
+  /* Krydder og sauser i hele pakninger som dere har hjemme fra før, står «på lager» og telles ikke med i prisen */
+  const lg=lager(),mk=mkey(start);
+  const items=Object.entries(agg).map(([k,v])=>({key:k,n:I[k][0],sec:I[k][4],qt:packQ(k,v.q),c:v.q*I[k][2],for:[...v.f],pack:!!I[k][5],stock:!!(I[k][5]&&lg[k]&&lg[k]<mk)}));
   BASIS.forEach((b,i)=>{if(b[1]===kind)items.push({key:'b'+i,n:b[0],sec:b[5],qt:b[2]+' '+b[3],c:b[2]*b[4]})});
   return items;
 }
-const weekCost=mon=>listFor('u',mon,addD(mon,6)).reduce((s,x)=>s+x.c,0);
+/* Lager: {nøkkel: 'ÅÅÅÅ-MM' da det ble kjøpt, eller '0' = hadde det fra før}. Tom streng = tomt. */
+const lager=()=>S.settings.lager?.items||{};
+const setLager=(k,v)=>write('settings','lager',{items:{[k]:v}},'update');
+const sumC=l=>l.reduce((s,x)=>s+(x.stock?0:x.c),0);
+/* Handleuka starter på dagen dere handler (0 = søndag, 1 = mandag …) */
+const DOWL=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const shopDay=()=>{const v=Number(set().shopDay);return Number.isInteger(v)&&v>=0&&v<=6?v:1};
+const shopStart=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()-shopDay()+7)%7));return x};
+const curWk=()=>addD(shopStart(today()),7*wOff);
+const dm=d=>d.getDate()+'.'+(d.getMonth()+1);
+const weekCost=mon=>sumC(listFor('u',mon,addD(mon,6)));
 function monthCost(mk){
   const[y,m]=mk.split('-').map(Number),a=new Date(y,m-1,1),b=new Date(y,m,0);
-  const mc=listFor('m',a,b).reduce((s,x)=>s+x.c,0);
+  const mc=sumC(listFor('m',a,b));
   const uc=listFor('u',a,b).reduce((s,x)=>s+x.c,0)-BASIS.filter(x=>x[1]==='u').reduce((s,x)=>s+x[2]*x[4],0)+BASIS.filter(x=>x[1]==='u').reduce((s,x)=>s+x[2]*x[4],0)*b.getDate()/7;
   return{mc,uc,tot:mc+uc};
 }
@@ -465,9 +495,28 @@ const todayCap=()=>({1:3,2:5,3:8})[level()];
 const whoTxt=w=>w===2?'Begge':names()[w];
 const dueTxt=c=>c.f===1&&c.due<=0?['I dag','due']:!c.last&&c.due<=0?['Ikke gjort ennå','due']:c.due<0?['Forfalt '+(-c.due)+' d','bad']:c.due===0?['I dag','due']:c.due===1?['I morgen','']:['Om '+c.due+' dager',''];
 
+/* ---------- Tinevarsel ----------
+   Telefonen legger hva som må tas ut av fryseren for hver planlagt middag i settings/tine.
+   Supabase-funksjonen hp-tine-varsel sender varsel kl. 20 kvelden før. */
+function tineDays(){
+  const o={},from=mkey(today());
+  Object.keys(S.plan).filter(mk=>mk>=from).sort().forEach(mk=>Object.entries(S.plan[mk]?.days||{}).forEach(([k,id])=>{
+    const r=rec(id),f=r?r.i.filter(([x])=>I[x][4]==='K').map(([x])=>I[x][0].toLowerCase()):[];
+    if(f.length)o[k]={n:r.n,f:f.join(' og ')}}));
+  return o;
+}
+function syncTine(){
+  clearTimeout(syncTine.t);
+  syncTine.t=setTimeout(()=>{
+    if(mode!=='sb'||!loaded.plan||!loaded.settings)return;
+    const d=tineDays();
+    if(JSON.stringify(d)!==JSON.stringify(S.settings.tine?.days||{}))write('settings','tine',{days:d},'set');
+  },2000);
+}
+
 /* ---------- Visning ---------- */
 const views=['i-dag','middager','handel','hus','budsjett'];
-let view='i-dag',curM=mkey(today()),curW=monday(today()),shopKind='u',choreFilter='alle',choreView='rom',pending=false;
+let view='i-dag',curM=mkey(today()),wOff=0,shopKind='u',choreFilter='alle',choreView='rom',pending=false;
 function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.v===view;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});render(true);window.scrollTo(0,0);if(view==='middager')scrollToday()}
 function scrollToday(){const e=$('.day.today');if(e)e.scrollIntoView({block:'center'})}
 addEventListener('hashchange',route);
@@ -477,6 +526,7 @@ function render(force){
   pending=false;
   if(!ensureNext.done&&(mode==='local'||loaded.plan)){ensureNext.done=true;setTimeout(ensureNext,800)}
   $('#me').textContent=meIdx>=0?'Jeg er '+meName():'Hvem er du?';
+  syncTine();
   $('#main').innerHTML=({'i-dag':vToday,middager:vPlan,handel:vShop,hus:vHus,budsjett:vBud})[view]();
 }
 $('#main').addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
@@ -498,11 +548,11 @@ function vToday(){
   if(r)h+=`<h2>${esc(r.n)}</h2>${r.m[0]?macros(r):''}<div class="row" style="margin-top:14px">${r.i.length?`<button class="btn" data-a="open" data-k="${ymd(t)}">Se oppskrift</button>`:''}<button class="btn g" data-a="pick" data-k="${ymd(t)}">Bytt</button></div>`;
   else h+=`<h2>Ingen middag planlagt</h2><div class="row"><button class="btn" data-a="gen">Lag plan for ${MON[t.getMonth()]}</button><button class="btn g" data-a="pick" data-k="${ymd(t)}">Velg en rett</button></div>`;
   h+=`</div>`;
-  h+=`<div class="card"><span class="mut">I morgen</span><br><b>${tm?esc(tm.n):'Ikke planlagt'}</b>${thaw.length?`<div class="note" style="margin-bottom:0">❄️ Ta ut i kveld: ${esc(thaw.map(x=>x.replace(/ \d.*/,'').toLowerCase()).join(', '))}</div>`:''}</div>`;
+  h+=`<div class="card"><span class="mut">I morgen</span><br><b>${tm?esc(tm.n):'Ikke planlagt'}</b>${thaw.length?`<div class="note" style="margin-bottom:0">❄️ Ta ut i kveld: ${esc(thaw.map(x=>x.replace(/ \d.*/,'').toLowerCase()).join(', '))}</div>${mode==='sb'&&pushOk()&&Notification.permission==='default'?`<button class="btn g s" data-a="push-on" style="margin-top:8px">🔔 Varsel kl. 20 om hva som skal tines</button>`:''}`:''}</div>`;
   if(S.settings.vask?.start&&!S.settings.vask.done)h+=vaskCard();
-  const wl=listFor('u',monday(t),addD(monday(t),6)),wk='u-'+ymd(monday(t)),wc=S.checks[wk]?.items||{};
+  const ws0=shopStart(t),wl=listFor('u',ws0,addD(ws0,6)),wk='u-'+ymd(ws0),wc=S.checks[wk]?.items||{};
   const wx=Object.values(S.extras).filter(v=>v.list===wk),wLeft=wl.filter(x=>!wc[x.key]).length+wx.filter(v=>!v.done).length;
-  h+=`<button class="card quick" data-a="goshop"><span><b>Handleliste uke ${isoW(t)}</b><br><span class="mut">${wl.length+wx.length?(wLeft?wLeft+' igjen':'Alt handlet ✓'):'Tom'}</span></span><span class="go" aria-hidden="true">›</span></button>`;
+  h+=`<button class="card quick" data-a="goshop"><span><b>Handleliste denne uka</b><br><span class="mut">${wl.length+wx.length?(wLeft?wLeft+' igjen':'Alt handlet ✓'):'Tom'}</span></span><span class="go" aria-hidden="true">›</span></button>`;
   if(daily.length)h+=`<div class="bar" style="margin-top:22px"><h2>Hver dag</h2><span class="prog">${dDone} av ${daily.length}</span></div>`+daily.map(chRow).join('');
   h+=`<div class="bar" style="margin-top:22px"><h2>Husarbeid</h2>${dueC.length?`<span class="prog">${nDone} av ${goal}</span>`:''}</div>`;
   const cap=Math.max(0,todayCap()-nDone),show=open.slice(0,cap).concat(dueC.filter(c=>c.last===td));
@@ -535,21 +585,23 @@ function vShop(){
   let h=`<div class="bar"><h2>Handleliste</h2></div><div class="seg"><button data-a="kind" data-k="u" class="${shopKind==='u'?'on':''}">Uke</button><button data-a="kind" data-k="m" class="${shopKind==='m'?'on':''}">Måned</button></div>`;
   let items,key,title;
   if(shopKind==='u'){
-    const end=addD(curW,6);key='u-'+ymd(curW);
-    title=`Uke ${isoW(curW)}<br><span class="mut">${curW.getDate()}.${curW.getMonth()+1} – ${end.getDate()}.${end.getMonth()+1}</span>`;
+    const curW=curWk(),end=addD(curW,6);key='u-'+ymd(curW);
+    title=`${wOff===0?'Denne uka':wOff===1?'Neste uke':wOff===-1?'Forrige uke':'Uke '+isoW(curW)}<br><span class="mut">${DOW[curW.getDay()].toLowerCase()} ${dm(curW)} – ${DOW[end.getDay()].toLowerCase()} ${dm(end)}</span>`;
     items=listFor('u',curW,end);
     /* Uka går over to måneder og den ene mangler plan: si fra, så lista ikke ser komplett ut */
     const ms=[...new Set([mkey(curW),mkey(end)])],miss=ms.filter(mk=>!S.plan[mk]);
     const cap1=mk=>{const n=MON[Number(mk.slice(5))-1];return n[0].toUpperCase()+n.slice(1)};
     const bn=miss.length&&miss.length<ms.length?miss.map(mk=>`<div class="banner">${cap1(mk)} har ingen middager ennå, så lista mangler noen dager.<br><button class="btn g s" data-a="genm" data-k="${mk}" style="margin-top:8px">Lag plan for ${MON[Number(mk.slice(5))-1]}</button></div>`).join(''):'';
     h+=`<div class="nav2" style="justify-content:space-between;margin-bottom:6px"><button class="ib" data-a="w-1" aria-label="Forrige uke">‹</button><b>${title}</b><button class="ib" data-a="w+1" aria-label="Neste uke">›</button></div>`+bn;
+    h+=`<label class="note row" style="justify-content:center">Vi handler på <select class="fi" data-a="shopday" style="flex:none;min-height:40px">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===shopDay()?'selected':''}>${DOWL[i]}</option>`).join('')}</select></label>`;
   }else{
     const[y,m]=curM.split('-').map(Number);key='m-'+curM;
     items=listFor('m',new Date(y,m-1,1),new Date(y,m,0));
-    h+=`<div style="margin-bottom:6px">${monthNav().replace('class="nav2"','class="nav2" style="justify-content:space-between"')}</div><p class="note">Krydder og sauser varer ofte lenge. Kryss av det dere allerede har.</p>`;
+    h+=`<div style="margin-bottom:6px">${monthNav().replace('class="nav2"','class="nav2" style="justify-content:space-between"')}</div><p class="note">Krydder og sauser dere kjøper, huskes til neste måned. Har dere noe fra før, trykk «Har».</p>`;
   }
   const ex=Object.entries(S.extras).filter(([,v])=>v.list===key).map(([id,v])=>({key:'x-'+id,id,n:String(v.n||''),sec:'E',qt:'',c:Number(v.c)||0,ex:true,done:!!v.done}));
   items=items.concat(ex);
+  const stock=items.filter(x=>x.stock);items=items.filter(x=>!x.stock);
   const chk=S.checks[key]?.items||{};
   items.forEach(it=>{if(!it.ex)it.done=!!chk[it.key]});
   const tot=items.reduce((s,x)=>s+x.c,0),left=items.filter(x=>!x.done).reduce((s,x)=>s+x.c,0),nd=items.filter(x=>x.done).length;
@@ -558,11 +610,12 @@ function vShop(){
   if(items.length)h+=`<div class="row" style="justify-content:space-between;margin-top:10px"><span class="prog">${nd} av ${items.length}</span><span class="prog">ca. ${kr(left)} igjen</span></div><div class="meter" style="margin-top:6px"><i style="width:${nd/items.length*100}%"></i></div>`;
   else h+=`<p class="mut">Ingen middager planlagt. <a href="#middager">Lag en plan</a></p>`;
   const row=it=>{const id='c-'+it.key;
-    return`<div class="it${it.done?' done':''}"><input type="checkbox" id="${esc(id)}" data-a="chk" data-k="${esc(it.key)}" data-l="${key}" ${it.done?'checked':''}><label for="${esc(id)}"><span>${esc(it.n)}</span><span class="q">${esc(it.qt)}</span></label>${it.ex?`<button class="x" data-a="delx" data-k="${esc(it.id)}" aria-label="Fjern ${esc(it.n)}">✕</button>`:''}</div>`};
+    return`<div class="it${it.done?' done':''}"><input type="checkbox" id="${esc(id)}" data-a="chk" data-k="${esc(it.key)}" data-l="${key}" ${it.done?'checked':''}><label for="${esc(id)}"><span>${esc(it.n)}</span><span class="q">${esc(it.qt)}</span></label>${it.ex?`<button class="x" data-a="delx" data-k="${esc(it.id)}" aria-label="Fjern ${esc(it.n)}">✕</button>`:''}${it.pack&&!it.done?`<button class="who" data-a="har" data-k="${esc(it.key)}" aria-label="Har ${esc(it.n)} hjemme">Har</button>`:''}</div>`};
   const todo=items.filter(x=>!x.done),got=items.filter(x=>x.done);
   if(items.length&&!todo.length)h+=`<div class="banner" style="margin-top:12px">Alt på listen er handlet.</div>`;
   Object.keys(SEC).forEach(sc=>{const g=todo.filter(x=>x.sec===sc);if(g.length)h+=`<div class="sec">${SEC[sc]}</div>`+g.map(row).join('')});
   if(got.length)h+=`<details class="basket"${vShop.open?' open':''}><summary>I kurven (${got.length})</summary>${got.map(row).join('')}</details>`;
+  if(stock.length)h+=`<details class="basket"${vShop.lagerOpen?' open':''} data-lager><summary>På lager hjemme (${stock.length})</summary><p class="note">Trykk «Tomt» når noe er brukt opp, så kommer det tilbake på lista.</p>${stock.map(it=>`<div class="it"><span style="flex:1">${esc(it.n)}</span><button class="who" data-a="tomt" data-k="${esc(it.key)}">Tomt</button></div>`).join('')}</details>`;
   h+=`<div class="row" style="margin-top:14px"><button class="btn g s" data-a="copy" data-l="${key}">Kopier listen</button>${nd?`<button class="btn g s" data-a="reset" data-l="${key}">Nullstill</button>`:''}</div>`;
   vShop.items=items;
   return h;
@@ -636,7 +689,7 @@ function vaskStart(){
 }
 setInterval(()=>{const v=S.settings.vask;if(v&&v.start&&!v.done&&(view==='i-dag'||view==='hus'))render()},60000);
 const roomOpen={},roomAll={};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.r)roomOpen[d.dataset.r]=d.open;else if(d.classList&&d.classList.contains('decl'))declCard.open=d.open;else if(d.classList&&d.classList.contains('basket'))vShop.open=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.r)roomOpen[d.dataset.r]=d.open;else if(d.classList&&d.classList.contains('decl'))declCard.open=d.open;else if(d.classList&&d.classList.contains('basket')){if('lager' in d.dataset)vShop.lagerOpen=d.open;else vShop.open=d.open}},true);
 /* Minutter per uke for hver av dere. «Begge» deles likt. */
 function loadCard(){
   const n=names(),m=[0,0];
@@ -661,9 +714,9 @@ function vBud(){
   h+=`<div class="stats"><div class="stat"><b>${kr(sp)}</b><span>brukt av ${kr(b)}</span></div><div class="stat"><b style="color:${b-sp<0?'var(--bad)':'var(--ok)'}">${kr(b-sp)}</b><span>igjen</span></div></div>`;
   h+=`<div class="meter"><i class="${sp>b?'over':''}" style="width:${Math.min(100,sp/b*100)}%"></i></div>`;
   h+=`<div class="card"><b>Planen anslår ${kr(mc.tot)}</b><p class="note">Måned ${kr(mc.mc)} · uker ${kr(mc.uc)}</p>`;
-  const ws=[];let w=monday(new Date(y,m-1,1));while(w<=new Date(y,m,0)){ws.push(w);w=addD(w,7)}
+  const ws=[];let w=shopStart(new Date(y,m-1,1));while(w<=new Date(y,m,0)){ws.push(w);w=addD(w,7)}
   const wc=ws.map(weekCost),mx=Math.max(...wc,1);
-  h+=ws.map((w,i)=>`<div class="wbar"><span>Uke ${isoW(w)}</span><div><i style="width:${wc[i]/mx*100}%"></i></div><span>${kr(wc[i])}</span></div>`).join('')+`</div>`;
+  h+=ws.map((w,i)=>`<div class="wbar"><span>${shopDay()===1?'Uke '+isoW(w):'Fra '+dm(w)}</span><div><i style="width:${wc[i]/mx*100}%"></i></div><span>${kr(wc[i])}</span></div>`).join('')+`</div>`;
   h+=`<div class="card"><b>Før handletur</b><form class="f" data-f="spend"><input name="a" type="number" inputmode="decimal" placeholder="Beløp i kr" aria-label="Beløp" required min="1" step="any"><input name="n" placeholder="Butikk eller notat" aria-label="Notat" maxlength="60"><input name="d" type="date" value="${ymd(today())}" aria-label="Dato"><button class="btn">Lagre</button></form>`;
   const rows=Object.entries(S.spend).filter(([,s])=>String(s.d||'').slice(0,7)===curM).sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d)));
   h+=rows.length?rows.map(([id,s])=>`<div class="sp"><span><b>${kr(Number(s.a)||0)}</b> ${esc(s.n||'')}<br><span class="mut">${esc(String(s.d||'').split('-').reverse().join('.'))}${s.by?' · '+esc(s.by):''}</span></span><button class="btn g s" data-a="dels" data-k="${esc(id)}">Slett</button></div>`).join(''):`<p class="mut">Ingen ennå.</p>`;
@@ -681,17 +734,23 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function openRec(k){
   const r=rec(dinner(pd(k)));if(!r)return;const d=pd(k);
-  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]} · ${r.t} min · ca. ${kr(rCost(r)/2)} per porsjon</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>${esc(r.n)}</h2>${macros(r,true)}<h3 style="margin-top:16px;font-size:20px">Ingredienser (2 store porsjoner)</h3><ul>${r.i.map(([k,q])=>`<li>${fmtQ(q,I[k][1])} ${I[k][0].toLowerCase()}</li>`).join('')}</ul><h3 style="font-size:20px">Slik gjør du</h3><ol>${r.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="row"><button class="btn" data-a="pick" data-k="${k}">Bytt rett</button><button class="btn g" data-a="close">Lukk</button></div>`);
+  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]} · ${r.t} min · ca. ${kr(rCost(r)/2)} per porsjon</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>${esc(r.n)}</h2>${macros(r,true)}${R.includes(r)?smakRow(r.id):''}<h3 style="margin-top:16px;font-size:20px">Ingredienser (2 store porsjoner)</h3><ul>${r.i.map(([k,q])=>`<li>${fmtQ(q,I[k][1])} ${I[k][0].toLowerCase()}</li>`).join('')}</ul><h3 style="font-size:20px">Slik gjør du</h3><ol>${r.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="row"><button class="btn" data-a="pick" data-k="${k}">Bytt rett</button><button class="btn g" data-a="close">Lukk</button></div>`);
+}
+function smakRow(id){
+  const v=smak()[id]||0;
+  return`<div class="row" style="margin-top:12px"><button class="btn g s" data-a="smak" data-k="${id}" data-v="1" aria-pressed="${v===1}" style="${v===1?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))':''}">❤️ ${v===1?'Favoritt':'Liker'}</button><button class="btn g s" data-a="smak" data-k="${id}" data-v="-1" aria-pressed="${v===-1}" style="${v===-1?'border-color:var(--bad)':''}">👎 ${v===-1?'Kommer ikke med':'Ikke igjen'}</button></div><p class="note">Favoritter kommer oftere i nye planer. Tommel ned kommer ikke med.</p>`;
 }
 function pick(k){
   const cur=dinner(pd(k)),d=pd(k);
   const grp=[['k','Kylling'],['d','Karbonadedeig'],['f','Fisk og egg'],['x','Fredagskos']];
-  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Velg middag</h2>`+grp.map(([c,t])=>`<div class="sec"><span class="tag t-${c}"></span>${t}</div>`+R.filter(r=>r.c===c).map(r=>`<button class="pick${r.id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${r.id}"><span>${esc(r.n)}</span><span class="mut">${r.m[1]} g prot · ${kr(rCost(r)/2)}</span></button>`).join('')).join('')+`<div class="sec">Annet</div>`+Object.entries(RX).map(([id,v])=>`<button class="pick${id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${id}"><span>${v.n}</span></button>`).join('')+(cur?`<button class="pick" data-a="set" data-k="${k}" data-r=""><span class="mut">Fjern middag</span></button>`:''));
+  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Velg middag</h2>`+grp.map(([c,t])=>`<div class="sec"><span class="tag t-${c}"></span>${t}</div>`+R.filter(r=>r.c===c).sort((a,b)=>(smak()[b.id]||0)-(smak()[a.id]||0)).map(r=>`<button class="pick${r.id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${r.id}"${smak()[r.id]===-1?' style="opacity:.5"':''}><span>${smak()[r.id]===1?'❤️ ':smak()[r.id]===-1?'👎 ':''}${esc(r.n)}</span><span class="mut">${r.m[1]} g prot · ${kr(rCost(r)/2)}</span></button>`).join('')).join('')+`<div class="sec">Annet</div>`+Object.entries(RX).map(([id,v])=>`<button class="pick${id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${id}"><span>${v.n}</span></button>`).join('')+(cur?`<button class="pick" data-a="set" data-k="${k}" data-r=""><span class="mut">Fjern middag</span></button>`:''));
 }
 function confirmGen(){
-  const[y,m]=curM.split('-').map(Number);
-  if(!S.plan[curM]){write('plan',curM,{days:genMonth(curM)},'set');toast('Plan for '+MON[m-1]+' er laget');return}
-  sheet(`<div class="row top"><span></span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Lage ny plan?</h2><p>Dette erstatter alle middagene i ${MON[m-1]} med en ny blanding. Endringer dere har gjort forsvinner.</p><div class="row"><button class="btn" data-a="gen-yes">Ja, lag ny plan</button><button class="btn g" data-a="close">Avbryt</button></div>`);
+  const[y,m]=curM.split('-').map(Number),ku=keepUntil(),last=ymd(new Date(y,m,0)),first=ymd(new Date(y,m-1,1));
+  if(last<=ku){toast('Denne måneden er over');return}
+  if(!S.plan[curM]){write('plan',curM,{days:newPlan(curM)},'set');toast('Plan for '+MON[m-1]+' er laget');return}
+  const fra=ku<first?null:addD(pd(ku),1);
+  sheet(`<div class="row top"><span></span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Lage ny plan?</h2><p>${fra?`Middagene fra ${DOWL[fra.getDay()]} ${fra.getDate()}. ${MON[fra.getMonth()]} og ut måneden byttes ut med en ny blanding. Dagene før beholdes${ku>ymd(today())?', også resten av uka dere har handlet til':''}.`:`Alle middagene i ${MON[m-1]} byttes ut med en ny blanding.`} Endringer dere har gjort på disse dagene forsvinner.</p><div class="row"><button class="btn" data-a="gen-yes">Ja, lag ny plan</button><button class="btn g" data-a="close">Avbryt</button></div>`);
 }
 
 /* ---------- Klikk og skjema ---------- */
@@ -699,24 +758,27 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='chk')return;
   const a=b.dataset.a,k=b.dataset.k;
   if(a==='m-1'||a==='m+1'){const[y,m]=curM.split('-').map(Number);curM=mkey(new Date(y,m-1+(a==='m+1'?1:-1),1));render(true)}
-  else if(a==='w-1'||a==='w+1'){curW=addD(curW,a==='w+1'?7:-7);render(true)}
+  else if(a==='w-1'||a==='w+1'){wOff+=a==='w+1'?1:-1;render(true)}
   else if(a==='open')openRec(k);
   else if(a==='pick')pick(k);
   else if(a==='close')closeSheet();
   else if(a==='set'){closeSheet();if(b.dataset.r)setDay(k,b.dataset.r);else{const mk=k.slice(0,7),days={...(S.plan[mk]?.days||{})};delete days[k];write('plan',mk,{days},'set')}}
   else if(a==='gen'){if(view==='i-dag')curM=mkey(today());confirmGen()}
-  else if(a==='genm'){if(!S.plan[k]){write('plan',k,{days:genMonth(k)},'set');toast('Plan for '+MON[Number(k.slice(5))-1]+' er laget')}}
-  else if(a==='gen-yes'){closeSheet();write('plan',curM,{days:genMonth(curM)},'set');toast('Ny plan er laget')}
+  else if(a==='genm'){if(!S.plan[k]){write('plan',k,{days:newPlan(k)},'set');toast('Plan for '+MON[Number(k.slice(5))-1]+' er laget')}}
+  else if(a==='gen-yes'){closeSheet();write('plan',curM,{days:newPlan(curM)},'set');toast('Ny plan er laget')}
   else if(a==='kind'){shopKind=k;render(true)}
   else if(a==='cf'){choreFilter=k;render(true)}
   else if(a==='cv'){choreView=k;render(true)}
   else if(a==='declopen'){declCard.open=true;render(true)}
-  else if(a==='goshop'){shopKind='u';curW=monday(today());location.hash='handel'}
+  else if(a==='goshop'){shopKind='u';wOff=0;location.hash='handel'}
   else if(a==='roomall'){roomAll[k]=!roomAll[k];render(true)}
   else if(a==='vask-start')vaskStart();
   else if(a==='vask-done'){write('settings','vask',{done:true},'update');toast('Fint! Husk å brette og legge bort')}
   else if(a==='vask-undo')write('settings','vask',{done:true,undo:true},'update');
   else if(a==='push-on')pushOn();
+  else if(a==='smak'){const v=Number(b.dataset.v),nv=(smak()[k]||0)===v?0:v;const kk=$('#sheetIn [data-a=pick]')?.dataset.k;write('settings','smak',{items:{[k]:nv}},'update');if(kk)openRec(kk);toast(nv===1?'Lagt til som favoritt':nv===-1?'Kommer ikke med i nye planer':'Fjernet')}
+  else if(a==='har'){setLager(k,'0');toast(I[k][0]+' er på lager',['Angre',()=>setLager(k,'')])}
+  else if(a==='tomt'){setLager(k,'');toast(I[k][0]+' er satt på lista igjen')}
   else if(a==='done'){const c=chores().find(x=>x.id===k);if(c)doneChore(c)}
   else if(a==='chx'){chOpen[k]=!chOpen[k];render(true)}
   else if(a==='lvl'){const L=Number(k);if(L!==level()){write('settings','main',{...set(),level:L,lvlAt:L>level()?ymd(today()):(set().lvlAt||'')},'set');toast(L===1?'Rolig start: bare det viktigste':L===2?'Litt flere oppgaver':'Alle oppgaver er med')}}
@@ -726,10 +788,16 @@ document.addEventListener('click',async e=>{
   else if(a==='copy'){const its=(vShop.items||[]).filter(x=>!x.done);const txt=its.map(x=>'- '+x.n+(x.qt?' ('+x.qt+')':'')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Listen er kopiert')}catch(err){sheet(`<h2>Kopier listen</h2><p class="note">Merk teksten og kopier den.</p><textarea class="fi" style="width:100%;min-height:50vh;padding:10px">${esc(txt)}</textarea><button class="btn g" data-a="close">Lukk</button>`)}}
 });
 document.addEventListener('change',e=>{
-  const c=e.target;if(c.dataset.a!=='chk')return;
+  const c=e.target;
+  if(c.dataset.a==='shopday'){const v=Number(c.value);c.blur();write('settings','main',{...set(),shopDay:v},'set');wOff=0;toast('Handleuka starter nå på '+DOWL[v]);return}
+  if(c.dataset.a!=='chk')return;
   const k=c.dataset.k,l=c.dataset.l;
   if(k.startsWith('x-'))write('extras',k.slice(2),{done:c.checked},'update');
-  else write('checks',l,{items:{[k]:c.checked}},'update');
+  else{
+    write('checks',l,{items:{[k]:c.checked}},'update');
+    /* Kjøper dere en hel pakning krydder eller saus, står den på lager fra neste måned */
+    if(l.startsWith('m-')&&I[k]&&I[k][5]){const mk=l.slice(2),v=lager()[k];if(c.checked&&!v)setLager(k,mk);else if(!c.checked&&v===mk)setLager(k,'')}
+  }
   c.blur();
 });
 document.addEventListener('submit',e=>{
