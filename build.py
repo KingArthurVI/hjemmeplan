@@ -121,6 +121,7 @@ async function startHH(h){
   try{Object.assign(S,JSON.parse(lsGet('hjemmeplan-cache')||'{}'))}catch(e){}
   render();
   try{await loadAll()}catch(e){setSync('Uten nett: viser siste kopi')}
+  whoAmI();
   sb.channel('hp-'+h.id).on('postgres_changes',{event:'*',schema:'public',table:'hp_docs',filter:'household=eq.'+h.id},p=>{
     const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!S[r.col])return;
     if(p.eventType==='DELETE'){const o={...S[r.col]};delete o[r.id];S[r.col]=o}else S[r.col]={...S[r.col],[r.id]:r.data};
@@ -131,6 +132,20 @@ async function startHH(h){
   addEventListener('online',sync);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
   setInterval(()=>{if(Q.length)flush()},20000);
+}
+/* Appen vet hvem som er logget inn. settings/who kobler bruker til navn 1 eller 2.
+   Har telefonen et valg fra før, brukes det. Ellers blir den som laget husholdningen navn 1. */
+async function whoAmI(){
+  const w=S.settings.who?.items||{};
+  if(w[UID]===0||w[UID]===1){meIdx=w[UID]}
+  else{
+    let i=meIdx===0||meIdx===1?meIdx:-1;
+    if(i<0){const{data}=await sb.from('hp_members').select('user_id').eq('household',HH.id).order('joined_at');
+      const j=(data||[]).findIndex(r=>r.user_id===UID);if(j<0||j>1)return;i=j;
+      if(Object.values(w).includes(i))i=1-i;}
+    meIdx=i;write('settings','who',{items:{[UID]:i}},'update');
+  }
+  lsSet('hjemmeplan-me',meIdx);render();
 }
 const boot=async()=>{
   const C=window.TK_CONFIG||{};
@@ -176,5 +191,9 @@ rep('''<div class="card"><b>Deling</b><p class="note">Del siden i claude.ai med 
 
 rep('<script>\n{', '<script src="config.js"></script>\n<script src="supabase.js"></script>\n<script>\n{')
 rep('route();\nboot();\n}\n</script>', 'route();\nboot();\n}\nif("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));\n</script>')
+rep("$('#me').onclick=()=>{meIdx=meIdx===0?1:0;lsSet('hjemmeplan-me',meIdx);render()};",
+    "$('#me').tabIndex=-1;$('#me').style.pointerEvents='none';")
+rep("$('#me').textContent=meIdx>=0?'Jeg er '+meName():'Hvem er du?';","$('#me').textContent=meName();$('#me').hidden=meIdx<0;")
+rep("if(choreFilter==='mine'&&meIdx<0)h+=`<div class=\"banner\">Trykk «Hvem er du?» øverst for å velge hvem som bruker denne telefonen.</div>`;","")
 (D / "index.html").write_text(s)
 print("wrote", len(s))
