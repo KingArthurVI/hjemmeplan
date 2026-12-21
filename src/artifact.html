@@ -504,6 +504,10 @@ function monthCost(mk){
 }
 
 /* ---------- Husarbeid ---------- */
+/* Det som ikke blir gjort, står noen dager og faller så bort til neste gang det er planlagt, så det ikke hoper seg opp.
+   Sjeldne oppgaver (hver tredje måned eller sjeldnere, f.eks. røykvarslerne) blir stående til de er gjort. */
+const SJELDEN=90;
+const graceOf=f=>f===1?0:f<=3?1:f<=14?3:f<SJELDEN?7:14;
 function chores(){
   const t=ymd(today());
   const L=level(),since=set().lvlAt||'';
@@ -516,7 +520,14 @@ function chores(){
   Object.entries(S.chores).forEach(([id,v])=>{if(v.custom)list.push({id,w:2,r:'annet',mi:10,lv:1,dt:'',...v,n:String(v.n||''),f:Number(v.f)||7})});
   /* Oppgaver som aldri er gjort fordeles utover perioden sin, så ikke alt forfaller samme dag */
   const ep=daysBetween('2026-01-05',t);
-  list.forEach(c=>{c.f=Number(c.f)||7;c.due=c.last?daysBetween(t,ymd(addD(pd(c.last),c.f))):(c.f-((ep+hsh(c.id))%c.f))%c.f;c.w=Number(c.w)||0;if(!ROOMS.some(x=>x[0]===c.r))c.r='annet'});
+  list.forEach(c=>{c.f=Number(c.f)||7;
+    /* x = dager siden oppgaven sto for tur. Uten «sist gjort» følger den en fast plan. */
+    const x=c.last?daysBetween(ymd(addD(pd(c.last),c.f)),t):(ep+hsh(c.id))%c.f,g=graceOf(c.f),p=x%c.f;
+    c.lapses=c.f>1&&!(c.last&&c.f>=SJELDEN);
+    if(x<0||!c.lapses)c.due=-x;else c.due=p<=g?-p:c.f-p;
+    c.left=c.lapses&&c.due<=0?g+c.due:null;
+    c.missed=!!c.last&&c.lapses&&x>g;
+    c.w=Number(c.w)||0;if(!ROOMS.some(x=>x[0]===c.r))c.r='annet'});
   return list.sort((a,b)=>a.due-b.due||a.f-b.f);
 }
 function doneChore(c){
@@ -654,7 +665,7 @@ const chOpen={};
 function chRow(c){
   const[s,cl]=dueTxt(c);
   const did=c.last===ymd(today()),st=did?'Gjort'+(c.by?' av '+esc(c.by):''):c.f===1?'':c.due<0||c.due>0?s:'';
-  const info=[c.dt,FREQ[c.f]||'Hver '+c.f+'. dag',choreView==='rom'&&view==='hus'?'':roomName(c.r),!did&&c.last&&c.by?'Sist: '+c.by:''].filter(Boolean).map(esc).join(' · ');
+  const info=[c.dt,FREQ[c.f]||'Hver '+c.f+'. dag',choreView==='rom'&&view==='hus'?'':roomName(c.r),!did&&c.last&&c.by?'Sist: '+c.by:'',did?'':c.left===0?'Faller bort i morgen':c.left>0?'Faller bort om '+(c.left+1)+' dager':c.missed?'Falt bort sist':''].filter(Boolean).map(esc).join(' · ');
   return`<div class="ch${did?' did':c.due<=0?' now':''}"><button class="ok" data-a="done" data-k="${esc(c.id)}" aria-pressed="${did}" aria-label="${did?'Angre':'Marker som gjort'}: ${esc(c.n)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="chn" data-a="chx" data-k="${esc(c.id)}" aria-expanded="${!!chOpen[c.id]}"><span class="n">${esc(c.n)}</span>${st?`<span class="s ${did?'':cl}">${st}</span>`:''}</button><button class="who" data-a="who" data-k="${esc(c.id)}" aria-label="Ansvarlig: ${esc(whoTxt(c.w))}. Trykk for å bytte">${esc(whoTxt(c.w))}</button>${chOpen[c.id]?`<div class="chd">${info}</div>`:''}</div>`;
 }
 function vHus(){
@@ -672,7 +683,7 @@ function vHus(){
       const g=all.filter(c=>c.r===r);if(!g.length)return;
       const td=ymd(today()),nd=g.filter(c=>c.due<=0&&c.last!==td).length,op=roomOpen[r]??nd>0;
       const now=g.filter(c=>c.due<=0||c.last===td),full=roomAll[r]||!now.length,vis=full?g:now;
-      h+=`<details class="room" data-r="${r}"${op?' open':''}><summary><span>${esc(rn)}</span><span class="${nd?'cnt':'mut'}">${nd?nd+' nå':'Alt gjort'}</span></summary>${vis.map(chRow).join('')}${now.length&&now.length<g.length?`<button class="more" data-a="roomall" data-k="${r}">${full?'Vis bare det som skal gjøres nå':'Vis alle '+g.length+' oppgaver i rommet'}</button>`:''}</details>`;
+      h+=`<details class="room" data-r="${r}"${op?' open':''}><summary><span>${esc(rn)}</span><span class="${nd?'cnt':'mut'}">${nd?nd+' nå':'Ingenting nå'}</span></summary>${vis.map(chRow).join('')}${now.length&&now.length<g.length?`<button class="more" data-a="roomall" data-k="${r}">${full?'Vis bare det som skal gjøres nå':'Vis alle '+g.length+' oppgaver i rommet'}</button>`:''}</details>`;
     });
   }else{
     const grp=[['Nå',c=>c.due<=0],['Denne uka',c=>c.due>0&&c.due<=7],['Senere',c=>c.due>7]];
