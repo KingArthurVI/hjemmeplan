@@ -9,3 +9,7 @@ Delt planlegger for husholdningen: middagsplan for måneden (proteinrik), handle
 
 ## Oppdatere appen
 Endringer gjøres i `src/artifact.html` (samme side som Claude-versjonen). Kjør så `python3 build.py`, som skriver `index.html`.
+
+## Varsler
+- `hp-vask-varsel`: når vasken har stått i tre timer.
+- `hp-tine-varsel`: kl. 20 kvelden før en middag med kjøtt eller fisk fra fryseren. Appen skriver hva som skal tines i `settings/tine`, og cron-jobben i `supabase/tine_cron.sql` kaller funksjonen.
