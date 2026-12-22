@@ -17,7 +17,7 @@ rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
 rep('<title>Hjemmeplan</title>', '''<title>Hjemmeplan</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3b1f3a">
+<meta name="theme-color" content="#17403a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,13 +25,11 @@ rep('<title>Hjemmeplan</title>', '''<title>Hjemmeplan</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">''')
 s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s)
-rep('header{background:var(--top);color:var(--topink);padding:12px 16px 14px}',
-    'header{background:var(--top);color:var(--topink);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px}')
 
 # sign-in + household screens
 rep('<div id="sheet">', '''<div id="gate" hidden>
 <style>
-#gate{position:fixed;inset:0;z-index:30;background:var(--top);color:var(--topink);display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto}
+#gate{position:fixed;inset:0;z-index:30;background:var(--gran);color:var(--granink);display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto}
 #gate[hidden]{display:none}
 #gate form{width:100%;max-width:380px}
 #gate h1{font-size:44px;margin-bottom:6px}
@@ -41,6 +39,7 @@ rep('<div id="sheet">', '''<div id="gate" hidden>
 #gate .row{margin-top:16px}
 #gate .btn{flex:1}
 #gate .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#gate .btn:not(.g){background:var(--gul);color:var(--gulink)}
 #gate .err{min-height:22px;color:#ffc7b3;font-size:14px;margin-top:10px}
 </style>
 <form id="lgForm">
@@ -53,7 +52,7 @@ rep('<div id="sheet">', '''<div id="gate" hidden>
 </form>
 <form id="hhForm" hidden>
   <h1>Bli med</h1>
-  <p>Skriv inn koden fra samboeren (Budsjett → Deling), eller lag en ny.</p>
+  <p>Skriv inn koden fra samboeren (trykk på bokstavene øverst på I dag), eller lag en ny.</p>
   <label for="hhCode">Husholdningskode</label><input id="hhCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="F.eks. A1B2C3">
   <div class="row"><button class="btn" id="hhJoin">Bli med</button><button type="button" class="btn g" id="hhNew">Lag ny husholdning</button></div>
   <div class="err" id="hhErr" role="alert"></div>
@@ -186,14 +185,10 @@ const boot=async()=>{
 
 rep("  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}",
     "  if(mode==='sb')return sbWrite(col,id,data,op);\n  if(!db){toast('Ikke koblet til ennå. Prøv igjen om litt.');return}")
-rep('''<div class="card"><b>Deling</b><p class="note">Del siden i claude.ai med samboeren, med redigeringstilgang.</p></div>''',
-    '''<div class="card"><b>Deling</b><p class="note">Husholdningskode: <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b><br>Samboeren lager bruker og skriver inn koden.</p><button class="btn g s" id="logout">Logg ut</button></div>''')
+rep('''<p class="note">Del siden i claude.ai med samboeren, med redigeringstilgang.</p><button class="btn g s" data-a="me">Denne telefonen: ${meIdx>=0?esc(meName()):'velg hvem du er'}</button></div>''',
+    '''<p class="note">Husholdningskode: <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b><br>Samboeren lager bruker og skriver inn koden.${meIdx>=0?'<br>Logget inn som '+esc(meName())+'.':''}</p><button class="btn g s" id="logout">Logg ut</button></div>''')
 
 rep('<script>\n{', '<script src="config.js"></script>\n<script src="supabase.js"></script>\n<script>\n{')
 rep('route();\nboot();\n}\n</script>', 'route();\nboot();\n}\nif("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));\n</script>')
-rep("$('#me').onclick=()=>{meIdx=meIdx===0?1:0;lsSet('hjemmeplan-me',meIdx);render()};",
-    "$('#me').tabIndex=-1;$('#me').style.pointerEvents='none';")
-rep("$('#me').textContent=meIdx>=0?'Jeg er '+meName():'Hvem er du?';","$('#me').textContent=meName();$('#me').hidden=meIdx<0;")
-rep("if(choreFilter==='mine'&&meIdx<0)h+=`<div class=\"banner\">Trykk «Hvem er du?» øverst for å velge hvem som bruker denne telefonen.</div>`;","")
 (D / "index.html").write_text(s)
 print("wrote", len(s))
