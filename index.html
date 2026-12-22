@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hjemmeplan</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3b1f3a">
+<meta name="theme-color" content="#17403a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,166 +13,184 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d1a1c,#f3eef1);--mut:light-dark(#6b6468,#a99fa5);
---line:light-dark(#ebe5e8,#2c262a);--card:light-dark(#f7f3f5,#1e191c);
---top:light-dark(#3b1f3a,#2a1529);--topink:#fbeef8;
---acc:#ff6b2c;--accink:light-dark(#c2410c,#ff8a55);--ok:light-dark(#2f7d4f,#5cc489);--bad:light-dark(#c0262d,#ff6b6b)}
+--bg:light-dark(#e9efee,#0e1715);--ink:light-dark(#14211f,#eaf2ef);--mut:light-dark(#4a5b58,#a5b7b2);--line:light-dark(#cfdad7,#2b3b38);--card:light-dark(#ffffff,#1a2725);
+--seg:light-dark(#d6e0dd,#1f2f2c);--segon:light-dark(#ffffff,#36534d);--pri:light-dark(#17403a,#bfd9d0);--prink:light-dark(#ffffff,#10211d);--track:light-dark(#d0dbd8,#2b3b38);--did:light-dark(#cbdad5,#22332f);--sheet:light-dark(#f6f9f8,#131e1c);--ring:light-dark(#5f7570,#8fa39d);
+--gran:#17403a;--gran2:#2a5850;--granink:#f2f7f5;--granmut:#c5d8d3;--gul:#ffc64a;--gulink:#14211f;--bad:light-dark(#b23a1e,#ff9474);
+--h:'Familjen Grotesk','Instrument Sans',system-ui,sans-serif;--top:env(safe-area-inset-top,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--h);line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(29px,8vw,33px)}h2{font-size:23px}h3{font-size:20px}
+p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-form.f.rf{display:grid;gap:8px}form.f.rf>input,form.f.rf>textarea{width:100%}form.f.rf .row>*{flex:1 1 8em}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--top);color:var(--topink);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px}
-.wrap{max-width:820px;margin:0 auto}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header h1{font-size:26px}
-header p{margin:2px 0 0;opacity:.8;font-size:13px}
-#me{background:rgba(255,255,255,.12);border:0;border-radius:99px;padding:8px 14px;min-height:40px;color:var(--topink);font-size:14px}
-#sync{font-size:13px;opacity:.85}
-main{padding:16px}
-nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 8px;-webkit-tap-highlight-color:transparent;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;min-height:56px}
-nav a svg{width:56px;height:30px;padding:3px 16px;border-radius:99px;stroke:currentColor;fill:none;stroke-width:1.8}
-nav a.on svg{background:color-mix(in srgb,var(--acc) 20%,transparent);stroke-width:2.1}
-nav a.on{color:var(--accink)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
-.bar h2{font-size:28px}
-.nav2{display:flex;align-items:center;gap:6px}
-.nav2 b{min-width:9em;text-align:center;font-weight:600}
-.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#1d0d05;font-weight:700}
-.btn.g{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
-.btn.s{min-height:40px;padding:0 12px;font-size:14px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
-.hero{background:var(--acc);color:#1d0d05;border-radius:22px;padding:20px;margin-bottom:14px}
-.hero small{font-weight:600;opacity:.75}
-.hero h2{font-size:clamp(28px,6.5vw,40px);margin:6px 0 10px}
-.hero .btn{background:#1d0d05;color:#fff}
-.hero .btn.g{background:rgba(255,255,255,.35);color:#1d0d05;border:0}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:start;-webkit-tap-highlight-color:transparent}
+svg{flex:none}
+.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid light-dark(#2b4fc7,#ffc64a);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto}
+#sync{background:var(--gulink);color:#fff;font-size:14px;padding:calc(6px + var(--top)) 20px 6px;text-align:center}
+#sync:not([hidden])+main{--top:0px}
+.pg{padding:calc(22px + var(--top)) 20px 28px;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar h1{flex:none}.bar .seg button{padding:0 14px}
+.bar h2+span{color:var(--mut);font-weight:600;font-size:15px}
+.mut{color:var(--mut)}.note{color:var(--mut);font-size:14px}
+.big{font-family:var(--h);font-weight:700;font-size:25px;line-height:1.1;letter-spacing:-.015em}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mac{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600}
-.mac span{background:rgba(0,0,0,.08);border-radius:8px;padding:2px 8px}
-.card .mac span{background:var(--bg)}
-.mut{color:var(--mut);font-size:14px}
-.note{font-size:13px;color:var(--mut);margin:8px 0}
-.wk{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
-.day{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);margin-bottom:6px;border:0;width:100%;text-align:start;min-height:56px}
-.day.today{outline:2px solid var(--acc)}
-.day .d{font-size:13px;color:var(--mut);line-height:1.2}
-.day .d b{display:block;font-size:18px;color:var(--ink)}
-.day .n{font-weight:600}
-.day .p{font-size:13px;color:var(--mut);text-align:end;white-space:nowrap;flex:none}
-.tag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
-.t-k{background:#f2b705}.t-d{background:#c0392b}.t-f{background:#2e86c1}.t-x{background:var(--acc)}.t-o{background:var(--mut)}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
-.seg button{border:0;background:none;min-height:44px;border-radius:10px;font-weight:600;color:var(--mut)}
-.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.sec{margin:16px 0 4px;font-weight:700;font-size:15px}
-.it{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);min-height:52px}
-.it input{width:24px;height:24px;accent-color:var(--ok);flex:none}
-.it label{flex:1;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
-.it .q{color:var(--mut);font-size:14px;white-space:nowrap;flex:none;text-align:end}
-.it .for{font-size:13px}
-.it.done label{text-decoration:line-through;opacity:.5}
-.it .x{border:0;background:none;color:var(--mut);width:44px;height:44px;font-size:18px;flex:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
-.stat{background:var(--card);border-radius:16px;padding:12px 14px}
-.stat b{display:block;font-size:24px;font-family:Fraunces,Georgia,serif}
-.stat span{font-size:13px;color:var(--mut)}
-.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
-.meter i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.btn{min-height:50px;padding:0 20px;border-radius:16px;background:var(--pri);color:var(--prink);font-weight:700;text-align:center}
+.btn.y{background:var(--gul);color:var(--gulink)}
+.btn.g{background:var(--seg);color:var(--ink);font-weight:600}
+.btn.o{background:none;border:2px solid var(--pri);color:var(--ink);font-weight:600}
+.btn.s{min-height:44px;padding:0 14px;border-radius:14px;font-size:15px}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.ib{width:48px;height:48px;border-radius:14px;background:var(--seg);display:grid;place-items:center;flex:none}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.banner{background:light-dark(#fff0c9,#3b3115);border-radius:16px;padding:12px 16px;font-size:15px}
+.banner .btn{margin-top:8px}
+/* I dag */
+.hero{background:var(--gran);color:var(--granink);padding:calc(18px + var(--top)) 20px 24px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;gap:18px}
+.hero .bar p{font-weight:600}
+.hero .mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:116px}
+.hero h1{line-height:1.04;overflow-wrap:break-word;hyphens:auto}.hero .mid p{color:var(--granmut);margin-top:8px}
+.hero .row{flex-wrap:nowrap}.hero .row .y{flex:1;min-height:52px}.hero .btn.g{background:var(--gran2);color:var(--granink);min-height:52px}
+.av{display:inline-flex;align-items:center}
+.av i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av .p0{background:#2b4fc7;color:#fff}.av .p1{background:#f3a6c0;color:#14211f}.av i+i{margin-left:-8px}
+#me{min-height:48px;min-width:64px;justify-content:flex-end}#me i{width:34px;height:34px;font-size:14px;border:2px solid var(--gran);box-sizing:content-box}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{min-height:82px;border-radius:18px;padding:12px;background:var(--card);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.tile.did{background:var(--did);color:var(--mut)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duo a{min-height:104px;border-radius:20px;padding:14px 16px;background:var(--card);color:inherit;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.duo a span:first-child{color:var(--mut);font-size:15px}.duo .big{font-size:23px}
+.more{color:var(--ink);font-weight:600;min-height:48px;display:flex;align-items:center;text-underline-offset:3px;text-decoration:underline}
+@media(max-width:380px){.tile{padding:10px;font-size:13.5px}.btn.o{padding:0 8px}}
+/* Oppgaver */
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:6px;align-items:center;border-bottom:1px solid var(--line)}
+.ok{width:44px;height:60px;display:flex;align-items:center}
+.ok span{width:28px;height:28px;border-radius:50%;border:2px solid var(--ring);display:grid;place-items:center;color:transparent}
+.ok svg{width:16px;height:16px;stroke-width:3.4}
+.did .ok span{background:var(--pri);border-color:var(--pri);color:var(--prink)}
+.chn{min-height:60px;display:flex;flex-direction:column;justify-content:center;width:100%}
+.chn b{font-weight:600}.chn span{font-size:14px;color:var(--mut)}.chn .bad{color:var(--bad);font-weight:600}
+.did .chn b{text-decoration:line-through;color:var(--mut)}
+.who{min-width:48px;height:48px;display:flex;align-items:center;justify-content:flex-end}
+.chd{grid-column:2/-1;font-size:15px;color:var(--mut);padding:0 0 12px}
+/* Valg øverst */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--seg);border-radius:14px;padding:4px}
+.seg button{min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;text-align:center}
+.seg .on{background:var(--segon)}
+.nav2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav2 p{text-align:center;font-weight:700}.nav2 p span{font-weight:400;color:var(--mut);font-size:14px}
+/* Middager */
+.days{display:flex;flex-direction:column;gap:4px}
+.day{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:72px;padding:10px 14px;border-radius:18px;background:var(--card);width:100%}
+.day .d{display:flex;flex-direction:column;line-height:1.1;font-size:14px;color:var(--mut)}
+.day .d b{font-family:var(--h);font-size:27px;color:var(--ink)}
+.day .n{font-weight:600;line-height:1.25}.day .p{font-size:14px;color:var(--mut);white-space:nowrap}
+.day.past{background:none}.day.past .n,.day.past .d b{color:var(--mut)}
+.day.today{background:var(--gran);color:var(--granink)}.day.today .d,.day.today .p,.day.today .mut{color:var(--granmut)}.day.today .d b{color:var(--granink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal button{height:56px;border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.cal .now{box-shadow:inset 0 0 0 2px var(--pri)}.cal .on{background:var(--gran);color:var(--granink)}
+.tag{display:inline-block;width:18px;height:6px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}.cal .tag{margin:0}
+.t-k{background:#e9a200}.t-d{background:light-dark(#a63d2b,#e07a63)}.t-f{background:#4e9bc4}.t-x{background:light-dark(#8a62b8,#b492dc)}.t-o{background:#9fb0ab}.cal .on .t-d{background:#e07a63}.cal .on .t-x{background:#b492dc}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
+.pickd{background:var(--gran);color:var(--granink);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;width:100%}
+.pickd span{color:var(--granmut);font-size:15px}
+/* Handel */
+.meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.meter i{display:block;height:100%;border-radius:5px;background:var(--pri)}
 .meter i.over{background:var(--bad)}
-.ch{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px 10px 10px;border-radius:14px;background:var(--card);margin-bottom:6px}
-.ch .n{font-weight:600;display:block}
-.chn{border:0;background:none;padding:6px 0;text-align:start;min-height:44px;-webkit-tap-highlight-color:transparent}
-.chd{grid-column:2/-1;font-size:13px;color:var(--mut);padding-bottom:4px}
-.ch .s{font-size:13px;color:var(--mut);display:block}
-.ch .s.bad{color:var(--bad);font-weight:600}
-.ch .s.due{color:var(--accink);font-weight:600}
-.ok{width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mut) 55%,transparent);background:var(--bg);color:transparent;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
-.ok svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.ch.now .ok{border-color:var(--acc)}
-.ok:active{transform:scale(.9)}
-.ch.did .ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.ch.did .n{text-decoration:line-through;opacity:.55}
-.prog{font-size:14px;color:var(--mut);font-weight:600}
-.basket{margin-top:14px}
-.basket summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;cursor:pointer;list-style:none;font-weight:700;color:var(--mut)}
-.basket summary::-webkit-details-marker{display:none}
-.basket summary::after{content:'›';font-size:22px;transition:transform .15s}
-.basket[open] summary::after{transform:rotate(90deg)}
-.more{display:block;width:100%;border:0;background:none;color:var(--accink);font-weight:600;min-height:44px;text-align:start;padding:0 4px}
-.quick{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;color:inherit}
-.quick span:first-child{flex:1}
-.quick .go{font-size:22px;color:var(--mut)}
-.vask.klar{background:var(--acc);color:#1d0d05}.vask.klar .mut{color:#1d0d05;opacity:.8}.vask.klar .btn{background:#1d0d05;color:#fff}.vask.klar .btn.g{background:rgba(255,255,255,.35);color:#1d0d05;border:0}
-.room{margin-bottom:8px}
-.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
-.lvl button{border:0;background:none;border-radius:10px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);line-height:1.2}
-.lvl button span{font-size:12px}
-.lvl button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.room summary,.decl summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:48px;padding:6px 4px;font-weight:700}
-.room summary::-webkit-details-marker,.decl summary::-webkit-details-marker{display:none}
-.room summary::after,.decl summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .15s}
-.room[open] summary::after,.decl[open] summary::after{transform:rotate(90deg)}
-.room summary span:first-child{flex:1;font-family:Fraunces,Georgia,serif;font-size:19px}
-.room .cnt{color:var(--accink);font-size:14px}
-.room .mut{font-weight:500}
-.decl summary{padding:0}
-.decl .it label b{font-weight:700}
-.who{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 12px;font-size:13px;min-height:40px;white-space:nowrap}
-form.f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-form.f input,form.f select,.fi{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;flex:1 1 8em}
+.list{background:var(--card);border-radius:18px;padding:2px 16px}
+.grp{display:flex;flex-direction:column;gap:6px}.grp h2{font-size:19px}
+.it{display:flex;align-items:center;gap:8px;min-height:56px}
+.it+.it{border-top:1px solid var(--line)}
+.it input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ring);flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
+.it input:checked{background:var(--pri);border-color:var(--pri)}
+.it input:checked::after{content:'';width:6px;height:12px;border:solid var(--prink);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.it label{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding-left:6px;font-weight:600;cursor:pointer}
+.it .q{color:var(--mut);font-size:15px;font-weight:400;text-align:end}.it .q b{color:var(--ink)}
+.it.done label{text-decoration:line-through;color:var(--mut);font-weight:400}
+.pill{min-height:44px;padding:0 14px;border-radius:12px;background:var(--seg);font-weight:600;font-size:14px;flex:none}
+.x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);flex:none}
+details summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;font-family:var(--h);font-weight:700;font-size:19px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'';width:9px;height:9px;border:solid var(--mut);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);margin:0 6px 4px 0;flex:none}
+details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.f input,.f select,.fi{min-height:50px;border:2px solid light-dark(#b4c5c0,#3d524d);border-radius:16px;padding:0 14px;background:var(--card);font-size:16px;flex:1 1 9em;width:100%}
+.f.add{flex-wrap:nowrap}.f.add .btn{width:50px;padding:0;display:grid;place-items:center}
+.f .btn{flex:1 1 100%}.f.add .btn{flex:none}
+.f label{display:flex;flex-direction:column;gap:4px;flex:1 1 9em;font-size:14px;color:var(--mut)}.f label input,.f label select{color:var(--ink);flex:none}
+.f.rf{display:grid;gap:10px}.f.rf .row>*{flex:1 1 8em}.f.rf textarea{border-radius:16px;padding:10px 14px}
+.bal{background:var(--gran);color:var(--granink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.bal p{color:var(--granmut)}.bal b{font-family:var(--h);font-size:46px;line-height:1;letter-spacing:-.02em}.bal .meter{height:12px;background:var(--gran2)}.bal .meter i{background:var(--gul)}.bal .meter i.over{background:#ff9474}
+.pf{display:flex;flex-direction:column;gap:6px}.pf>div:first-child{display:flex;justify-content:space-between;gap:8px}.pf>div:first-child b{font-weight:600}
+.pf .t{position:relative;height:16px;border-radius:5px;background:var(--track)}
+.pf i{display:block;height:100%;border-radius:5px;background:var(--pri)}.pf i.over{background:var(--bad)}
+.pf s{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
 .sp{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
-.wbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
-.wbar div{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
-.wbar i{display:block;height:100%;background:var(--acc)}
-.wbar span:last-child{text-align:end}
-.pf{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.8em;gap:8px;align-items:center;font-size:14px;margin:8px 0;line-height:1.25}
-.pf div{position:relative;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
-.pf s{position:absolute;inset:0 auto 0 0;border-right:2px solid var(--ink);z-index:1}
-.pf i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:99px}
-.pf i.over{background:var(--bad)}
-.pf span:last-child{text-align:end;font-size:13px}
-.pf .bad{color:var(--bad)}.pf .good{color:var(--ok)}
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10;align-items:flex-end;justify-content:center}
+/* Huset */
+.house svg.roof{display:block;width:100%;margin-bottom:-1px}.house svg.roof path{fill:var(--gran)}
+.walls{background:var(--gran);padding:0 8px 8px;display:flex;flex-direction:column;gap:6px;border-radius:0 0 6px 6px}
+.fl{display:grid;gap:6px}
+.rom{height:98px;border-radius:4px;background:var(--gran2);color:#dce9e5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 8px;font-size:12.5px;font-weight:600;line-height:1}
+.rom b{height:20px;font-family:var(--h);font-size:19px;line-height:20px}
+.rom.lit{background:var(--gul);color:var(--gulink)}
+.rom.on{box-shadow:inset 0 0 0 3px #f2f7f5}.rom.lit.on{box-shadow:inset 0 0 0 3px #14211f}
+.rom.annet{height:48px;flex-direction:row;justify-content:center;gap:8px;padding:0;font-size:14px}.rom.annet b{height:auto}
+.ground{height:6px;background:light-dark(#9db5af,#33504a);border-radius:3px;margin:0 -8px}
+.okt{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.okt span{height:10px;border-radius:3px;background:var(--track)}.okt .d{background:var(--pri)}.okt .n{background:var(--gul)}
+.split{display:flex;height:64px;border-radius:16px;overflow:hidden;font-weight:700}.split div{display:flex;align-items:center;padding:0 16px;white-space:nowrap}
+.split .p0{background:#2b4fc7;color:#fff}.split .p1{background:#f3a6c0;color:#14211f;flex:1;justify-content:flex-end}
+/* Meny */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);z-index:5;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none;-webkit-tap-highlight-color:transparent}
+nav a svg{width:60px;height:32px;padding:4px 18px;border-radius:16px}
+nav a.on{color:var(--ink)}nav a.on svg{background:var(--gul);color:var(--gulink)}
+/* Ark */
+#sheet{position:fixed;inset:0;background:rgba(8,22,19,.6);display:none;z-index:10;align-items:flex-end;justify-content:center}
 #sheet.on{display:flex}
-#sheet .in{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
-#sheet .top{position:sticky;top:0;background:var(--bg);padding:14px 0 6px;z-index:1;justify-content:space-between;flex-wrap:nowrap}
-#sheet .top::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:var(--line)}
+#sheetIn{background:var(--sheet);width:100%;max-width:560px;max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+#sheetIn>*{flex:none}
+#sheetIn .top{position:sticky;top:0;background:var(--sheet);padding:18px 0 6px;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:nowrap}
+#sheetIn .top h2{font-size:28px}#sheetIn .top p{color:var(--mut);padding-top:6px}
+#sheetIn .top .ib{border-radius:50%}
 body.lock{overflow:hidden}
-#sheet h2{font-size:28px;margin:4px 0 8px}
-#sheet ol,#sheet ul{padding-inline-start:1.3em}
-#sheet li{margin:4px 0}
-.pick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;padding:12px;border:0;border-bottom:1px solid var(--line);background:none;min-height:52px}
-.pick.cur{background:var(--card);border-radius:12px}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;min-height:44px;border-radius:14px;font-size:14px;display:none;align-items:center;gap:10px;z-index:20;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tri .btn{padding:0 6px}
+.btn.liked{background:var(--gul);color:var(--gulink)}.btn.nope{background:var(--ink);color:var(--sheet)}
+.ing{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ing b{font-weight:600;white-space:nowrap}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:14px;border-radius:18px;background:var(--card);font-size:18px;width:100%;margin-top:8px}
+.step b{font-family:var(--h);font-size:22px;line-height:1.15}.step[aria-pressed=true]{background:none;color:var(--mut)}
+.sec{font-family:var(--h);font-weight:700;font-size:19px;margin:18px 0 2px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pick b{font-weight:600;line-height:1.25}.pick .mut{font-size:15px;text-align:end;flex:none}.pick.cur{background:var(--seg);border-radius:14px;padding:8px 12px}.pick.no{opacity:.6}
+.belop{display:flex;align-items:baseline;gap:10px;background:var(--card);border:2px solid var(--pri);border-radius:20px;padding:14px 18px;font:700 40px var(--h);width:100%;flex:1 1 100%!important;flex-direction:row!important;color:var(--ink)!important}
+.f .belop input{border:0;font-size:40px!important;appearance:textfield;-moz-appearance:textfield;outline:0;background:none;padding:0;min-height:0;font:inherit;flex:1!important}.belop input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none}.belop:focus-within{outline:3px solid light-dark(#2b4fc7,#ffc64a);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;min-height:48px;border-radius:16px;font-size:15px;display:none;align-items:center;gap:10px;z-index:20;width:max-content;max-width:92vw}
 #toast span{padding:4px 10px 4px 0}
-#toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 12px;border-radius:10px}
-.banner{background:var(--card);border-inline-start:4px solid var(--acc);padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:14px}
-@media(min-width:700px){nav{top:auto}main{padding:24px}}
-@media(prefers-reduced-motion:no-preference){.day,.btn,.ch{transition:background .15s}}
+#toast button{color:light-dark(#ffc64a,#17403a);font-weight:700;min-height:44px;padding:0 12px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><h1>Hjemmeplan</h1><p id="sync">Kobler til…</p></div><button id="me" type="button">Hvem er du?</button></div></header>
-<main><div class="wrap" id="main"><p class="mut">Laster planen…</p></div></main>
-<nav id="nav">
-<a href="#i-dag" data-v="i-dag"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>I dag</a>
-<a href="#middager" data-v="middager"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M3 4v6M5 4v6M3 10h2M4 10v10M21 4c-2 0-3 2-3 5h3v11"/></svg>Middager</a>
-<a href="#handel" data-v="handel"><svg viewBox="0 0 24 24"><path d="M3 4h2l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>Handel</a>
-<a href="#hus" data-v="hus"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Hus</a>
-<a href="#budsjett" data-v="budsjett"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Budsjett</a>
-</nav>
+<p id="sync" role="status">Kobler til…</p>
+<main><div class="wrap" id="main"><p class="pg mut">Laster planen…</p></div></main>
+<nav id="nav" aria-label="Hovedmeny"><div class="wrap">
+<a href="#i-dag" data-v="i-dag"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5"/></svg>I dag</a>
+<a href="#middager" data-v="middager"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 01-6 8.5V21H9v-1.500A9 9 0 013 11zM8 7c0-1.500 1.500-1.500 1.500-3M13 7c0-1.500 1.500-1.500 1.500-3"/></svg>Middager</a>
+<a href="#handel" data-v="handel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9.500 13v3.500M14.500 13v3.500"/></svg>Handel</a>
+<a href="#hus" data-v="hus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM9.500 20v-6h5v6"/></svg>Huset</a>
+</div></nav>
 <div id="gate" hidden>
 <style>
-#gate{position:fixed;inset:0;z-index:30;background:var(--top);color:var(--topink);display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto}
+#gate{position:fixed;inset:0;z-index:30;background:var(--gran);color:var(--granink);display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto}
 #gate[hidden]{display:none}
 #gate form{width:100%;max-width:380px}
 #gate h1{font-size:44px;margin-bottom:6px}
@@ -182,6 +200,7 @@ body.lock{overflow:hidden}
 #gate .row{margin-top:16px}
 #gate .btn{flex:1}
 #gate .btn.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#gate .btn:not(.g){background:var(--gul);color:var(--gulink)}
 #gate .err{min-height:22px;color:#ffc7b3;font-size:14px;margin-top:10px}
 </style>
 <form id="lgForm">
@@ -194,14 +213,14 @@ body.lock{overflow:hidden}
 </form>
 <form id="hhForm" hidden>
   <h1>Bli med</h1>
-  <p>Skriv inn koden fra samboeren (Budsjett → Deling), eller lag en ny.</p>
+  <p>Skriv inn koden fra samboeren (trykk på bokstavene øverst på I dag), eller lag en ny.</p>
   <label for="hhCode">Husholdningskode</label><input id="hhCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="F.eks. A1B2C3">
   <div class="row"><button class="btn" id="hhJoin">Bli med</button><button type="button" class="btn g" id="hhNew">Lag ny husholdning</button></div>
   <div class="err" id="hhErr" role="alert"></div>
   <button type="button" class="btn g" id="hhOut" style="margin-top:18px;width:100%">Logg ut</button>
 </form>
 </div>
-<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="sheet"><div id="sheetIn" role="dialog" aria-modal="true" aria-label="Detaljer"></div></div>
 <div id="toast"></div>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
@@ -210,7 +229,7 @@ body.lock{overflow:hidden}
 /* ---------- Data: ingredienser [navn, enhet, kr per enhet, u=ukeshandel/m=månedshandel, seksjon, pakning]
    Pakning [entall, flertall, enheter per pakning]: krydder og sauser kjøpes i hele pakninger og varer ofte flere måneder.
    Prisen per enhet er pakningsprisen delt på antall enheter. ---------- */
-const SEC={G:'Frukt og grønt',M:'Meieri og egg',K:'Kjøtt og fisk (frys ned)',F:'Frysevarer',T:'Tørrvarer',H:'Hermetikk',S:'Sjekk skapet: krydder og sauser',B:'Frokost og lunsj',X:'Husholdning',E:'Ekstra'};
+const SEC={G:'Frukt og grønt',M:'Meieri og egg',K:'Kjøtt og fisk (fryses)',F:'Frysevarer',T:'Tørrvarer',H:'Hermetikk',S:'Krydder og sauser',B:'Frokost og lunsj',X:'Husholdning',E:'Ekstra'};
 const I={
 kyl:['Kyllingfilet','g',.2,'m','K'],kyllar:['Kyllinglårfilet','g',.15,'m','K'],karb:['Karbonadedeig','g',.14,'m','K'],
 laks:['Laksefilet','g',.3,'m','K'],torsk:['Torskefilet','g',.25,'m','K'],
@@ -422,7 +441,8 @@ async function write(col,id,data,op){
     toast(e&&e.code==='invalid_argument'?'Du har bare lesetilgang til denne planen.':'Kunne ikke lagre. Prøv igjen.');
   }
 }
-function setSync(t){$('#sync').textContent=t}
+/* Linja øverst vises bare når noe er annerledes enn vanlig, f.eks. uten nett */
+function setSync(t){const e=$('#sync');e.textContent=t;e.hidden=t==='Delt og synkronisert'}
 let sb=null,HH=null,UID=null;
 /* Endringer vises med en gang og legges i en kø på telefonen. Køen sendes i rekkefølge, og blir liggende
    til dere er på nett igjen (f.eks. i butikken uten dekning), også om appen lukkes. */
@@ -546,7 +566,6 @@ const set=()=>({names:['John','Samboer'],budget:8000,...(S.settings.main||{})});
 const names=()=>{const n=set().names;return[n[0]||'Person 1',n[1]||'Person 2']};
 let meIdx=Number(lsGet('hjemmeplan-me')??-1);
 function meName(){return meIdx>=0?names()[meIdx]:''}
-$('#me').tabIndex=-1;$('#me').style.pointerEvents='none';
 
 /* ---------- Plan ---------- */
 const dinner=d=>{const k=ymd(d);return S.plan[k.slice(0,7)]?.days?.[k]};
@@ -701,155 +720,178 @@ function syncTine(){
 }
 
 /* ---------- Visning ---------- */
+const IC={
+sol:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5',
+hake:'M5 12.5l4.5 4.5L19 7.5',pluss:'M12 5v14M5 12h14',kryss:'M6 6l12 12M18 6L6 18',v:'M15 5l-7 7 7 7',h:'M9 5l7 7-7 7',
+stue:'M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 12a2 2 0 014 0v2h10v-2a2 2 0 014 0v6H3zM6 18v2M18 18v2',
+kjokken:'M5 10h14v7a3 3 0 01-3 3H8a3 3 0 01-3-3zM2.5 12H5M19 12h2.5M4 7.5h16M12 7.5V5',
+gang:'M12 4a1.8 1.8 0 011.8 1.8c0 1.7-1.8 1.5-1.8 3.2L3 16h18l-9-7M6 16v4M18 16v4',
+wc:'M6 3h5v8H6zM4 11h15c0 4-2.5 6-6 6v4H8v-5c-2.5-1-4-2.5-4-5z',
+bod:'M4 3v18M20 3v18M4 9h16M4 16h16M7 9V5.5h4V9M13 16v-3.5h4V16',
+barn:'M4 5v15M20 5v15M4 9h16M4 17h16M8 9v8M12 9v8M16 9v8',
+sov:'M3 6v14M3 17h18M21 20v-6a3 3 0 00-3-3H3M6.5 11V9H11v2',
+trapp:'M3 20h4.5v-4H12v-4h4.5V8H21V4',
+gjest:'M4 8h16v12H4zM9 8V5h6v3M9 8v12M15 8v12',
+bad:'M3 12h18v3a5 5 0 01-5 5H8a5 5 0 01-5-5zM6 12V6a2.5 2.5 0 015 0M7 20v1.5M17 20v1.5',
+annet:'M12 4v16M4 12h16',
+oppvask:'M4 13a8 8 0 0016 0zM8 9V4M12 9V3M16 9V4',benk:'M4 15h16v4H4zM7 11c2-2 4 2 6 0s3-1 4-1M12 15v-1',rydd:'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',reseng:'M3 6v14M3 17h18M21 20v-6a3 3 0 00-3-3H3M6.5 11V9H11v2'};
+const ic=(n,s=24)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.annet}"/></svg>`;
+/* Huset i snitt: etasjene med rommene, og hvor brede de er */
+const HOUSE=[[['barn','Barn',1],['sov','Soverom',1.15],['trapp','Trapp',.9],['gjest','Gjest',.95],['bad','Bad',1]],[['stue','Stue',1.5],['kjokken','Kjøkken',1.25],['gang','Gang',.8],['wc','WC',.72],['bod','Bod',.73]]];
 const views=['i-dag','middager','handel','hus','budsjett'];
-let view='i-dag',curM=mkey(today()),wOff=0,shopKind='u',choreFilter='alle',choreView='rom',pending=false;
-function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.v===view;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});render(true);window.scrollTo(0,0);if(view==='middager')scrollToday()}
-function scrollToday(){const e=$('.day.today');if(e)e.scrollIntoView({block:'center'})}
+let view='i-dag',curM=mkey(today()),wOff=0,shopKind='u',choreFilter='alle',pending=false;
+let planMnd=false,pOff=0,selD='',room='';
+const dOpen={},roomAll={};
+function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';if(view==='hus')room='';const nv=view==='budsjett'?'handel':view;document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.v===nv;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});render(true);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function render(force){
   const ae=document.activeElement;
-  if(!force&&ae&&$('#main').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){pending=true;return}
+  if(!force&&ae&&$('#main').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.type!=='checkbox'){pending=true;return}
   pending=false;
   if(!ensureNext.done&&(mode==='local'||loaded.plan)){ensureNext.done=true;setTimeout(ensureNext,800)}
-  $('#me').textContent=meName();$('#me').hidden=meIdx<0;
   loadOwn();syncTine();
   $('#main').innerHTML=({'i-dag':vToday,middager:vPlan,handel:vShop,hus:vHus,budsjett:vBud})[view]();
 }
 $('#main').addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
-const macros=(r,full)=>{const p=[[1,' g protein'],...(full?[[2,' g karbo'],[3,' g fett']]:[]),[0,' kcal']].filter(([i])=>r.m[i]);return p.length?`<div class="mac">${p.map(([i,t])=>`<span>${r.m[i]}${t}</span>`).join('')}</div>`:''};
-const monthNav=()=>{const[y,m]=curM.split('-').map(Number);return`<div class="nav2"><button class="ib" data-a="m-1" aria-label="Forrige måned">‹</button><b>${MON[m-1]} ${y}</b><button class="ib" data-a="m+1" aria-label="Neste måned">›</button></div>`};
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.dk;if(k)dOpen[k]=e.target.open},true);
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+const dLong=d=>cap1(DOWL[d.getDay()])+' '+d.getDate()+'. '+MON[d.getMonth()];
+const nav2=(l,r,lt,rt,t,sub)=>`<div class="nav2"><button class="ib" data-a="${l}" aria-label="${lt}">${ic('v',20)}</button><p>${t}${sub?`<br><span>${sub}</span>`:''}</p><button class="ib" data-a="${r}" aria-label="${rt}">${ic('h',20)}</button></div>`;
+const monthNav=sub=>{const[y,m]=curM.split('-').map(Number);return nav2('m-1','m+1','Forrige måned','Neste måned',cap1(MON[m-1])+' '+y,sub)};
+const top=(t,sub)=>`<div class="top"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="ib" data-a="close" aria-label="Lukk">${ic('kryss',20)}</button></div>`;
+const seg=(a,cur,o,l)=>`<div class="seg" role="group" aria-label="${l}">${o.map(([k,t])=>`<button data-a="${a}" data-k="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`;
+const ini=i=>esc((names()[i].trim()[0]||'?').toUpperCase());
+const av=w=>`<span class="av">${w!==1?`<i class="p0">${ini(0)}</i>`:''}${w!==0?`<i class="p1">${ini(1)}</i>`:''}</span>`;
+
+/* Ringen viser hvor mye av energien som kommer fra protein (gul), karbohydrater (mørk) og fett (lys) */
+function plate(m){
+  if(!m[1])return'';
+  const e=[m[1]*4,m[2]*4,m[3]*9],s=e[0]+e[1]+e[2],full=m[2]&&m[3];let o=0;
+  const arc=full?e.map((x,i)=>{const p=x/s*100,a=`<circle cx="58" cy="58" r="45" pathLength="100" stroke="${['#ffc64a','#17403a','#8fb3ab'][i]}" stroke-dasharray="${Math.max(0,p-1.5)} ${101.5-p}" stroke-dashoffset="${-o}"/>`;o+=p;return a}).join(''):'<circle cx="58" cy="58" r="45" stroke="#ffc64a"/>';
+  return`<svg viewBox="0 0 116 116" width="116" height="116" role="img" aria-label="${m[1]} g protein${full?`, ${m[2]} g karbohydrater, ${m[3]} g fett`:''}"><circle cx="58" cy="58" r="57" fill="#f2f7f5"/><g fill="none" stroke-width="13" transform="rotate(-90 58 58)">${arc}</g><g fill="#14211f" text-anchor="middle" font-weight="700"><text x="58" y="61" font-size="23" font-family="Familjen Grotesk,sans-serif">${m[1]} g</text><text x="58" y="76" font-size="12">protein</text></g></svg>`;
+}
+/* Kjøtt og fisk til i morgen som må ut av fryseren i dag. Avkrysningen ligger i checks/tine. */
+function tineTask(){
+  const r=rec(dinner(addD(today(),1))),f=r?r.i.filter(([k])=>I[k][4]==='K').map(([k])=>I[k][0].toLowerCase()):[];
+  return f.length?{n:'Ta ut '+f.join(' og '),done:!!S.checks.tine?.items?.[ymd(today())]}:null;
+}
+const tineRow=t=>`<div class="ch${t.done?' did':''}"><button class="ok" data-a="tine" aria-pressed="${t.done}" aria-label="${t.done?'Angre':'Marker som gjort'}: ${esc(t.n)}"><span>${ic('hake',16)}</span></button><button class="chn" data-a="tine" tabindex="-1"><b>${esc(t.n)}</b><span>Til middagen i morgen</span></button></div>`;
+const mine=()=>chores().filter(c=>choreFilter==='alle'||c.w===2||c.w===meIdx);
 
 function vToday(){
-  const t=today(),r=rec(dinner(t)),tm=rec(dinner(addD(t,1)));
-  const thaw=tm?tm.i.filter(([k])=>I[k][4]==='K').map(([k,q])=>I[k][0]+' '+fmtQ(q,'g')):[];
-  /* Daglige rutiner (oppvask, benk, kveldsrunde) vises for seg og teller ikke med i dagens maks, så de ikke fortrenger resten */
-  const td=ymd(t),mineC=chores().filter(c=>choreFilter==='alle'||c.w===2||c.w===meIdx);
-  const daily=mineC.filter(c=>c.f===1),dueC=mineC.filter(c=>c.f>1&&(c.due<=0||c.last===td)).sort((a,b)=>(a.last===td)-(b.last===td));
-  const nDone=dueC.filter(c=>c.last===td).length,open=dueC.filter(c=>c.last!==td),goal=Math.min(dueC.length,Math.max(todayCap(),nDone));
-  const dDone=daily.filter(c=>c.last===td).length;
-  const mc=monthCost(mkey(t)),sp=spentIn(mkey(t)),b=set().budget;
-  let h='';
-  if(mode==='local')h+=`<div class="banner">Lagres bare på denne enheten.</div>`;
-  h+=`<div class="hero"><small>Middag i dag</small>`;
-  if(r)h+=`<h2>${esc(r.n)}</h2>${r.m[0]?macros(r):''}<div class="row" style="margin-top:14px">${r.i.length?`<button class="btn" data-a="open" data-k="${ymd(t)}">Se oppskrift</button>`:''}<button class="btn g" data-a="pick" data-k="${ymd(t)}">Bytt</button></div>`;
-  else h+=`<h2>Ingen middag planlagt</h2><div class="row"><button class="btn" data-a="gen">Lag plan for ${MON[t.getMonth()]}</button><button class="btn g" data-a="pick" data-k="${ymd(t)}">Velg en rett</button></div>`;
+  const t=today(),td=ymd(t),r=rec(dinner(t)),tine=tineTask(),all=mine();
+  /* Daglige rutiner vises for seg og teller ikke med i dagens maks, så de ikke fortrenger resten */
+  const daily=all.filter(c=>c.f===1),dueC=all.filter(c=>c.f>1&&(c.due<=0||c.last===td));
+  const did=dueC.filter(c=>c.last===td),open=dueC.filter(c=>c.last!==td),cap=Math.max(0,todayCap()-did.length),show=open.slice(0,cap);
+  const n=did.length+(tine&&tine.done?1:0),goal=did.length+show.length+(tine?1:0),rest=open.length-show.length;
+  const sp=spentIn(mkey(t)),b=set().budget,wl=shopItems('u-'+ymd(shopStart(t))).items,wLeft=wl.filter(x=>!x.done).length;
+  let h=`<section class="hero"><div class="bar"><p>${dLong(t)}</p><button id="me" class="av" data-a="dere" aria-label="Dere to: fordeling og innstillinger"><i class="p0">${ini(0)}</i><i class="p1">${ini(1)}</i></button></div>`;
+  if(r)h+=`<div class="mid"><div><h1>${esc(r.n)}</h1>${r.t?`<p>${r.t} min${r.m[0]?', '+r.m[0]+' kcal':''}</p>`:''}</div>${plate(r.m)}</div><div class="row">${r.i.length?`<button class="btn y" data-a="open" data-k="${td}">Lag middagen</button>`:''}<button class="btn ${r.i.length?'g':'y'}" data-a="pick" data-k="${td}">Bytt</button></div>`;
+  else h+=`<div class="mid"><h1>Ingen middag planlagt</h1></div><div class="row"><button class="btn y" data-a="pick" data-k="${td}">Velg en rett</button>${S.plan[mkey(t)]?'':`<button class="btn g" data-a="gen" data-k="${mkey(t)}">Lag plan for ${MON[t.getMonth()]}</button>`}</div>`;
+  h+=`</section><section class="pg" style="gap:22px;--top:0px">`;
+  const v=S.settings.vask;if(v?.start&&!v.done)h+=vaskCard();
+  if(daily.length)h+=`<div class="tiles">${daily.map(c=>{const d=c.last===td;return`<button class="tile${d?' did':''}" data-a="done" data-k="${esc(c.id)}" aria-pressed="${d}">${ic(d?'hake':IC[c.id]?c.id:c.r,22)}<span>${esc(c.n)}</span></button>`}).join('')}</div>`;
+  h+=`<div><div class="bar"><h2>Å gjøre i dag</h2>${goal?`<span>${n} av ${goal}</span>`:''}</div>${tine?tineRow(tine):''}${show.concat(did).map(chRow).join('')}`;
+  if(!goal)h+=`<p class="mut" style="padding-top:8px">Ingenting i dag.</p>`;else if(n===goal)h+=`<p style="padding-top:12px;font-weight:600">Dagens er gjort. Resten kan vente.</p>`;
+  if(rest>0)h+=`<a class="more" href="#hus">${rest} til, om dere har lyst</a>`;
   h+=`</div>`;
-  h+=`<div class="card"><span class="mut">I morgen</span><br><b>${tm?esc(tm.n):'Ikke planlagt'}</b>${thaw.length?`<div class="note" style="margin-bottom:0">❄️ Ta ut i kveld: ${esc(thaw.map(x=>x.replace(/ \d.*/,'').toLowerCase()).join(', '))}</div>${mode==='sb'&&pushOk()&&Notification.permission==='default'?`<button class="btn g s" data-a="push-on" style="margin-top:8px">🔔 Varsel kl. 20 om hva som skal tines</button>`:''}`:''}</div>`;
-  if(S.settings.vask?.start&&!S.settings.vask.done)h+=vaskCard();
-  const wl=shopItems('u-'+ymd(shopStart(t))).items,wLeft=wl.filter(x=>!x.done).length;
-  h+=`<button class="card quick" data-a="goshop"><span><b>Handleliste denne uka</b><br><span class="mut">${wl.length?(wLeft?wLeft+' igjen':'Alt handlet ✓'):'Tom'}</span></span><span class="go" aria-hidden="true">›</span></button>`;
-  if(daily.length)h+=`<div class="bar" style="margin-top:22px"><h2>Hver dag</h2><span class="prog">${dDone} av ${daily.length}</span></div>`+daily.map(chRow).join('');
-  h+=`<div class="bar" style="margin-top:22px"><h2>Husarbeid</h2>${dueC.length?`<span class="prog">${nDone} av ${goal}</span>`:''}</div>`;
-  const cap=Math.max(0,todayCap()-nDone),show=open.slice(0,cap).concat(dueC.filter(c=>c.last===td));
-  h+=dueC.length?(open.length&&cap?'':`<p class="mut" style="margin-top:0">Dagens er gjort. Godt jobba!</p>`)+show.map(chRow).join('')+(open.length>cap?`<a class="more" href="#hus">${cap?'+':''}${open.length-cap} til, om dere har lyst ›</a>`:''):`<p class="mut">Ingenting i dag.</p>`;
-  h+=`<a class="card quick" href="#budsjett" style="margin-top:18px;text-decoration:none"><span><b>Budsjett</b><div class="meter"><i class="${sp>b?'over':''}" style="width:${Math.min(100,sp/b*100)}%"></i></div><span class="mut">${kr(sp)} av ${kr(b)}</span></span><span class="go" aria-hidden="true">›</span></a>`;
-  return h;
+  if(tine&&mode==='sb'&&pushOk()&&Notification.permission==='default')h+=`<button class="btn g" data-a="push-on">Få varsel kl. 20 om hva som skal tines</button>`;
+  h+=`<div class="duo"><a href="#handel" data-a="goshop"><span>Handleliste</span><span class="big">${wl.length?(wLeft?wLeft+(wLeft===1?' vare igjen':' varer igjen'):'Alt er handlet'):'Tom'}</span></a><a href="#budsjett"><span>${b-sp<0?'Over budsjettet':'Igjen i '+MON[t.getMonth()]}</span><span class="big">${kr(Math.abs(b-sp))}</span></a></div>`;
+  return h+`</section>`;
 }
+const TYPES=[['k','Kylling'],['d','Karbonadedeig'],['f','Fisk og egg'],['x','Fredagskos']];
 function vPlan(){
-  const[y,m]=curM.split('-').map(Number),n=new Date(y,m,0).getDate(),has=!!S.plan[curM];
-  let h=`<div class="bar"><h2>Middager</h2>${monthNav()}</div>`;
-  const ds=[];for(let i=1;i<=n;i++)ds.push(new Date(y,m-1,i));
-  const rs=ds.map(d=>rec(dinner(d))).filter(r=>r&&r.m[1]);
-  if(rs.length){
-    const avg=i=>Math.round(rs.reduce((s,r)=>s+r.m[i],0)/rs.length);
-    const cnt=c=>rs.filter(r=>r.c===c||(c==='k'&&r.i.some(([k])=>k==='kyl'||k==='kyllar')&&r.c==='x')).length;
-    h+=`<div class="stats"><div class="stat"><b>${avg(1)} g</b><span>protein i snitt</span></div><div class="stat"><b>${kr(monthCost(curM).tot)}</b><span>anslått i måneden</span></div></div>`;
-  }
-  const ok=mode==='local'||loaded.plan;
-  h+=`<div class="row" style="margin-bottom:8px"><button class="btn g" data-a="recnew">+ Egen oppskrift</button><button class="btn${has?' g':''}" data-a="gen" ${ok?'':'disabled'}>${has?'Lag ny plan for måneden':'Lag plan for '+MON[m-1]}</button></div>`;
-  h+=`<p class="note"><span class="tag t-k"></span>kylling <span class="tag t-d"></span>deig <span class="tag t-f"></span>fisk <span class="tag t-x"></span>kos</p>`;
-  let wk=-1;const t=ymd(today());
-  ds.forEach(d=>{
-    const w=isoW(d);if(w!==wk){wk=w;h+=`<div class="wk">Uke ${w}</div>`}
-    const k=ymd(d),r=rec(dinner(d));
-    h+=`<button class="day${k===t?' today':''}" data-a="${r&&r.i.length?'open':'pick'}" data-k="${k}"><span class="d">${DOW[d.getDay()]}<b>${d.getDate()}.</b></span><span class="n">${r?`<span class="tag t-${r.c}"></span>${esc(r.n)}`:'<span class="mut">Velg rett</span>'}</span><span class="p">${r&&r.m[1]?r.m[1]+' g prot.':''}</span></button>`;
-  });
-  return h;
-}
-function vShop(){
-  let h=`<div class="bar"><h2>Handleliste</h2></div><div class="seg"><button data-a="kind" data-k="u" class="${shopKind==='u'?'on':''}">Uke</button><button data-a="kind" data-k="m" class="${shopKind==='m'?'on':''}">Måned</button></div>`;
-  let items,key,title;
-  if(shopKind==='u'){
-    const curW=curWk(),end=addD(curW,6);key='u-'+ymd(curW);
-    title=`${wOff===0?'Denne uka':wOff===1?'Neste uke':wOff===-1?'Forrige uke':'Uke '+isoW(curW)}<br><span class="mut">${DOW[curW.getDay()].toLowerCase()} ${dm(curW)} – ${DOW[end.getDay()].toLowerCase()} ${dm(end)}</span>`;
-    /* Uka går over to måneder og den ene mangler plan: si fra, så lista ikke ser komplett ut */
-    const ms=[...new Set([mkey(curW),mkey(end)])],miss=ms.filter(mk=>!S.plan[mk]);
-    const cap1=mk=>{const n=MON[Number(mk.slice(5))-1];return n[0].toUpperCase()+n.slice(1)};
-    const bn=miss.length&&miss.length<ms.length?miss.map(mk=>`<div class="banner">${cap1(mk)} har ingen middager ennå, så lista mangler noen dager.<br><button class="btn g s" data-a="genm" data-k="${mk}" style="margin-top:8px">Lag plan for ${MON[Number(mk.slice(5))-1]}</button></div>`).join(''):'';
-    h+=`<div class="nav2" style="justify-content:space-between;margin-bottom:6px"><button class="ib" data-a="w-1" aria-label="Forrige uke">‹</button><b>${title}</b><button class="ib" data-a="w+1" aria-label="Neste uke">›</button></div>`+bn;
-    h+=`<label class="note row" style="justify-content:center">Vi handler på <select class="fi" data-a="shopday" style="flex:none;min-height:40px">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===shopDay()?'selected':''}>${DOWL[i]}</option>`).join('')}</select></label>`;
+  const t=today(),td=ymd(t),ok=mode==='local'||loaded.plan;
+  const snitt=ds=>{const rs=ds.map(d=>rec(dinner(d))).filter(r=>r&&r.m[1]);return rs.length?Math.round(rs.reduce((s,r)=>s+r.m[1],0)/rs.length)+' g protein i snitt':''};
+  let h=`<section class="pg"><div class="bar"><h1>Middager</h1>${seg('pv',planMnd?'m':'u',[['u','Uke'],['m','Måned']],'Vis')}</div>`,gm;
+  if(!planMnd){
+    const m0=addD(monday(t),7*pOff),ds=[0,1,2,3,4,5,6].map(i=>addD(m0,i));
+    h+=nav2('p-1','p+1','Forrige uke','Neste uke','Uke '+isoW(m0),snitt(ds)||dm(m0)+' – '+dm(ds[6]))+`<div class="days">`;
+    ds.forEach(d=>{const k=ymd(d),r=rec(dinner(d));
+      h+=`<button class="day${k===td?' today':k<td?' past':''}" data-a="${r&&r.i.length?'open':'pick'}" data-k="${k}"><span class="d">${DOW[d.getDay()]}<b>${d.getDate()}</b></span><span class="n">${r?esc(r.n):'<span class="mut">Velg rett</span>'}</span><span class="p">${r&&r.t&&r.i.length?r.t+' min':''}</span></button>`});
+    h+=`</div>`;gm=[...new Set([mkey(m0),mkey(ds[6])])];
   }else{
-    const[y,m]=curM.split('-').map(Number);key='m-'+curM;
-    h+=`<div style="margin-bottom:6px">${monthNav().replace('class="nav2"','class="nav2" style="justify-content:space-between"')}</div><p class="note">Krydder og sauser dere kjøper, huskes til neste måned. Har dere noe fra før, trykk «Har».</p>`;
+    const[y,m]=curM.split('-').map(Number),n=new Date(y,m,0).getDate(),ds=[];for(let i=1;i<=n;i++)ds.push(new Date(y,m-1,i));
+    if(selD.slice(0,7)!==curM)selD=td.slice(0,7)===curM?td:curM+'-01';
+    h+=monthNav([snitt(ds),S.plan[curM]?'ca. '+kr(monthCost(curM).tot):''].filter(Boolean).join(', '))+`<div class="cal">${'<span></span>'.repeat((ds[0].getDay()+6)%7)}`;
+    ds.forEach(d=>{const k=ymd(d),r=rec(dinner(d));h+=`<button class="${k===selD?'on':k===td?'now':''}" data-a="sel" data-k="${k}" aria-pressed="${k===selD}" aria-label="${dLong(d)}, ${r?esc(r.n):'ikke planlagt'}">${d.getDate()}<span class="tag${r?' t-'+r.c:''}"></span></button>`});
+    const sd=pd(selD),sr=rec(dinner(sd));
+    h+=`</div><div class="leg">${TYPES.map(([c,x])=>`<span><span class="tag t-${c}"></span>${x}</span>`).join('')}</div><button class="pickd" data-a="${sr&&sr.i.length?'open':'pick'}" data-k="${selD}"><span>${dLong(sd)}</span><b class="big">${sr?esc(sr.n):'Velg rett'}</b></button>`;
+    gm=[curM];
   }
-  const st=shopItems(key),stock=st.stock;items=st.items;
-  const tot=items.reduce((s,x)=>s+x.c,0),left=items.filter(x=>!x.done).reduce((s,x)=>s+x.c,0),nd=items.filter(x=>x.done).length;
-  const addF=`<form class="f" data-f="extra" data-l="${key}" style="margin-top:4px"><input name="n" placeholder="Legg til vare" aria-label="Ny vare" maxlength="80" required enterkeyhint="done"><button class="btn" aria-label="Legg til vare">Legg til</button></form>`;
-  h+=addF;
-  if(items.length)h+=`<div class="row" style="justify-content:space-between;margin-top:10px"><span class="prog">${nd} av ${items.length}</span><span class="prog">ca. ${kr(left)} igjen</span></div><div class="meter" style="margin-top:6px"><i style="width:${nd/items.length*100}%"></i></div>`;
-  else h+=`<p class="mut">Ingen middager planlagt. <a href="#middager">Lag en plan</a></p>`;
+  gm.filter(k=>k>=mkey(t)).forEach(k=>{const n=MON[Number(k.slice(5))-1];h+=S.plan[k]?'':`<button class="btn" data-a="gen" data-k="${k}" ${ok?'':'disabled'}>Lag plan for ${n}</button>`});
+  const har=gm.filter(k=>k>=mkey(t)&&S.plan[k]).pop();
+  if(har)h+=`<button class="btn o" data-a="gen" data-k="${har}">Lag ny plan for ${har===mkey(t)?'dagene som kommer':MON[Number(har.slice(5))-1]}</button>`;
+  return h+`<button class="btn g" data-a="recnew">Legg inn egen oppskrift</button></section>`;
+}
+const shopSeg=()=>seg('kind',view==='budsjett'?'p':shopKind,[['u','Uke'],['m','Måned'],['p','Budsjett']],'Vis');
+function vShop(){
+  let h=`<section class="pg"><h1>Handel</h1>${shopSeg()}`,key;
+  if(shopKind==='u'){
+    const a=curWk(),b=addD(a,6);key='u-'+ymd(a);
+    h+=nav2('w-1','w+1','Forrige uke','Neste uke',wOff===0?'Denne uka':wOff===1?'Neste uke':wOff===-1?'Forrige uke':'Uke '+isoW(a),`${DOWL[a.getDay()]} ${dm(a)} – ${DOWL[b.getDay()]} ${dm(b)}`);
+    /* Uka går over to måneder og den ene mangler plan: si fra, så lista ikke ser komplett ut */
+    const ms=[...new Set([mkey(a),mkey(b)])],miss=ms.filter(mk=>!S.plan[mk]);
+    if(miss.length&&miss.length<ms.length)h+=miss.map(mk=>{const n=MON[Number(mk.slice(5))-1];return`<div class="banner">${cap1(n)} har ingen middager ennå, så lista mangler noen dager.<br><button class="btn s" data-a="genm" data-k="${mk}">Lag plan for ${n}</button></div>`}).join('');
+  }else{key='m-'+curM;h+=monthNav()}
+  const{items,stock}=shopItems(key),todo=items.filter(x=>!x.done),got=items.filter(x=>x.done);
+  if(items.length)h+=`<div class="bar"><p class="big">${todo.length?todo.length+(todo.length===1?' vare igjen':' varer igjen'):'Alt er handlet'}</p>${todo.length?`<span class="mut">ca. ${kr(todo.reduce((s,x)=>s+x.c,0))}</span>`:''}</div><div class="meter"><i style="width:${got.length/items.length*100}%"></i></div>`;
+  else h+=`<p class="mut">Ingen middager planlagt. <a class="more" href="#middager">Lag en plan</a></p>`;
+  h+=`<form class="f add" data-f="extra" data-l="${key}"><input name="n" placeholder="Legg til vare" aria-label="Ny vare" maxlength="80" required enterkeyhint="done"><button class="btn" aria-label="Legg til vare">${ic('pluss',22)}</button></form>`;
   const row=it=>{const id='c-'+it.key;
-    return`<div class="it${it.done?' done':''}"><input type="checkbox" id="${esc(id)}" data-a="chk" data-k="${esc(it.key)}" data-l="${key}" ${it.done?'checked':''}><label for="${esc(id)}"><span>${esc(it.n)}</span><span class="q">${it.more?`<b style="color:var(--accink)">${esc(it.more)}</b><br>`:''}${esc(it.qt)}</span></label>${it.ex?`<button class="x" data-a="delx" data-k="${esc(it.id)}" aria-label="Fjern ${esc(it.n)}">✕</button>`:''}${it.pack&&!it.done?`<button class="who" data-a="har" data-k="${esc(it.key)}" aria-label="Har ${esc(it.n)} hjemme">Har</button>`:''}</div>`};
-  const todo=items.filter(x=>!x.done),got=items.filter(x=>x.done);
-  if(todo.some(x=>x.more))h+=`<div class="banner" style="margin-top:12px">Planen er endret etter at dere handlet. Varene med «til» trengs i tillegg.</div>`;
-  if(items.length&&!todo.length)h+=`<div class="banner" style="margin-top:12px">Alt på listen er handlet.</div>`;
-  Object.keys(SEC).forEach(sc=>{const g=todo.filter(x=>x.sec===sc);if(g.length)h+=`<div class="sec">${SEC[sc]}</div>`+g.map(row).join('')});
-  if(got.length)h+=`<details class="basket"${vShop.open?' open':''}><summary>I kurven (${got.length})</summary>${got.map(row).join('')}</details>`;
-  if(stock.length)h+=`<details class="basket"${vShop.lagerOpen?' open':''} data-lager><summary>På lager hjemme (${stock.length})</summary><p class="note">Trykk «Tomt» når noe er brukt opp, så kommer det tilbake på lista.</p>${stock.map(it=>`<div class="it"><span style="flex:1">${esc(it.n)}</span><button class="who" data-a="tomt" data-k="${esc(it.key)}">Tomt</button></div>`).join('')}</details>`;
-  h+=`<div class="row" style="margin-top:14px"><button class="btn g s" data-a="copy" data-l="${key}">Kopier listen</button>${nd?`<button class="btn g s" data-a="reset" data-l="${key}">Nullstill</button>`:''}</div>`;
+    return`<div class="it${it.done?' done':''}"><input type="checkbox" id="${esc(id)}" data-a="chk" data-k="${esc(it.key)}" data-l="${key}" ${it.done?'checked':''}><label for="${esc(id)}"><span>${esc(it.n)}</span>${it.done?'':`<span class="q">${it.more?`<b>${esc(it.more)}</b><br>`:''}${esc(it.qt)}</span>`}</label>${it.ex?`<button class="x" data-a="delx" data-k="${esc(it.id)}" aria-label="Fjern ${esc(it.n)}">${ic('kryss',18)}</button>`:''}${it.pack&&!it.done?`<button class="pill" data-a="har" data-k="${esc(it.key)}" aria-label="Har ${esc(it.n)} hjemme">Har</button>`:''}</div>`};
+  if(todo.some(x=>x.more))h+=`<div class="banner">Planen er endret etter at dere handlet. Varene med «til» trengs i tillegg.</div>`;
+  Object.keys(SEC).forEach(sc=>{const g=todo.filter(x=>x.sec===sc);if(g.length)h+=`<div class="grp"><h2>${SEC[sc]}</h2><div class="list">${g.map(row).join('')}</div></div>`});
+  if(items.length)h+=`<button class="btn" data-a="belop" data-k="${shopKind}">Ferdig i butikken</button>`;
+  if(got.length)h+=`<details data-dk="kurv"${dOpen.kurv?' open':''}><summary>I kurven (${got.length})</summary>${got.map(row).join('')}</details>`;
+  if(stock.length)h+=`<details data-dk="lager"${dOpen.lager?' open':''}><summary>På lager hjemme (${stock.length})</summary><p class="note">Trykk «Tomt» når noe er brukt opp, så kommer det tilbake på lista.</p>${stock.map(it=>`<div class="it"><span style="flex:1;font-weight:600">${esc(it.n)}</span><button class="pill" data-a="tomt" data-k="${esc(it.key)}">Tomt</button></div>`).join('')}</details>`;
+  if(items.length)h+=`<div class="row"><button class="btn g s" data-a="copy" data-l="${key}">Kopier lista</button>${got.length?`<button class="btn g s" data-a="reset" data-l="${key}">Nullstill</button>`:''}</div>`;
   vShop.items=items;
-  return h;
+  return h+`</section>`;
 }
 const chOpen={};
 function chRow(c){
-  const[s,cl]=dueTxt(c);
-  const did=c.last===ymd(today()),st=did?'Gjort'+(c.by?' av '+esc(c.by):''):c.f===1?'':c.due<0||c.due>0?s:'';
-  const info=[c.dt,FREQ[c.f]||'Hver '+c.f+'. dag',choreView==='rom'&&view==='hus'?'':roomName(c.r),!did&&c.last&&c.by?'Sist: '+c.by:'',did?'':c.left===0?'Faller bort i morgen':c.left>0?'Faller bort om '+(c.left+1)+' dager':c.missed?'Falt bort sist':''].filter(Boolean).map(esc).join(' · ');
-  return`<div class="ch${did?' did':c.due<=0?' now':''}"><button class="ok" data-a="done" data-k="${esc(c.id)}" aria-pressed="${did}" aria-label="${did?'Angre':'Marker som gjort'}: ${esc(c.n)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="chn" data-a="chx" data-k="${esc(c.id)}" aria-expanded="${!!chOpen[c.id]}"><span class="n">${esc(c.n)}</span>${st?`<span class="s ${did?'':cl}">${st}</span>`:''}</button><button class="who" data-a="who" data-k="${esc(c.id)}" aria-label="Ansvarlig: ${esc(whoTxt(c.w))}. Trykk for å bytte">${esc(whoTxt(c.w))}</button>${chOpen[c.id]?`<div class="chd">${info}</div>`:''}</div>`;
+  const did=c.last===ymd(today()),hus=view==='hus',late=!did&&c.f>1&&c.due<0;
+  const s=did?'Gjort'+(c.by?' av '+esc(c.by):''):c.due>0?(c.due===1?'I morgen':'Om '+c.due+' dager'):hus?(FREQ[c.f]||'Hver '+c.f+'. dag')+(c.mi?', '+c.mi+' min':''):esc(roomName(c.r));
+  const fall=did?'':c.left===0?'Faller bort i morgen.':c.left>0?'Faller bort om '+(c.left+1)+' dager.':c.missed?'Falt bort sist.':'';
+  const info=[c.dt,(FREQ[c.f]||'Hver '+c.f+'. dag')+(c.mi?', '+c.mi+' min':'')+'.',!did&&c.last&&c.by?'Sist gjort av '+c.by+'.':'',fall].filter(Boolean).map(esc).join(' ');
+  return`<div class="ch${did?' did':''}"><button class="ok" data-a="done" data-k="${esc(c.id)}" aria-pressed="${did}" aria-label="${did?'Angre':'Marker som gjort'}: ${esc(c.n)}"><span>${ic('hake',16)}</span></button><button class="chn" data-a="chx" data-k="${esc(c.id)}" aria-expanded="${!!chOpen[c.id]}"><b>${esc(c.n)}</b><span>${s}${late?` <span class="bad">${-c.due} d på overtid</span>`:''}</span></button><button class="who" data-a="who" data-k="${esc(c.id)}" aria-label="Ansvarlig: ${esc(whoTxt(c.w))}. Trykk for å bytte">${av(c.w)}</button>${chOpen[c.id]?`<div class="chd">${info}</div>`:''}</div>`;
 }
 function vHus(){
-  const all=chores().filter(c=>choreFilter==='alle'||c.w===2||c.w===meIdx);
-  let h=`<div class="bar"><h2>Husarbeid</h2></div><div class="seg"><button data-a="cf" data-k="alle" class="${choreFilter==='alle'?'on':''}">Alle</button><button data-a="cf" data-k="mine" class="${choreFilter==='mine'?'on':''}">${meIdx>=0?'Mine ('+esc(meName())+')':'Mine'}</button></div>`;
-  
-  const L=level(),cnt=lv=>CH.filter(x=>x[6]<=lv).length;
-  h+=`<div class="lvl" role="group" aria-label="Hvor mye husarbeid">${LEVELS.map(([v,t])=>`<button data-a="lvl" data-k="${v}" class="${L===v?'on':''}" aria-pressed="${L===v}"><b>${t}</b><span>${cnt(v)} oppg.</span></button>`).join('')}</div>`;
-  if(L===1)h+=`<p class="note" style="margin-top:-6px">Bare det viktigste: de daglige rutinene og maks ${todayCap()} oppgaver til om dagen. Skru opp når det sitter.</p>`;
-  h+=vaskCard();
-  h+=declCard();
-  h+=`<div class="seg"><button data-a="cv" data-k="rom" class="${choreView==='rom'?'on':''}">Rom for rom</button><button data-a="cv" data-k="tid" class="${choreView==='tid'?'on':''}">Når</button></div>`;
-  if(choreView==='rom'){
-    ROOMS.forEach(([r,rn])=>{
-      const g=all.filter(c=>c.r===r);if(!g.length)return;
-      const td=ymd(today()),nd=g.filter(c=>c.due<=0&&c.last!==td).length,op=roomOpen[r]??nd>0;
-      const now=g.filter(c=>c.due<=0||c.last===td),full=roomAll[r]||!now.length,vis=full?g:now;
-      h+=`<details class="room" data-r="${r}"${op?' open':''}><summary><span>${esc(rn)}</span><span class="${nd?'cnt':'mut'}">${nd?nd+' nå':'Ingenting nå'}</span></summary>${vis.map(chRow).join('')}${now.length&&now.length<g.length?`<button class="more" data-a="roomall" data-k="${r}">${full?'Vis bare det som skal gjøres nå':'Vis alle '+g.length+' oppgaver i rommet'}</button>`:''}</details>`;
-    });
-  }else{
-    const grp=[['Nå',c=>c.due<=0],['Denne uka',c=>c.due>0&&c.due<=7],['Senere',c=>c.due>7]];
-    grp.forEach(([t,f])=>{const g=all.filter(f);if(g.length)h+=`<div class="wk">${t}</div>`+g.map(chRow).join('')});
-  }
-  h+=`<p class="note">Trykk på en oppgave for detaljer.</p>`;
-  h+=loadCard();
-  h+=`<details class="card decl"><summary><b>+ Egen oppgave</b></summary><form class="f" data-f="chore"><input name="n" placeholder="F.eks. vanne planter" aria-label="Oppgave" maxlength="80" required><select name="r" aria-label="Rom">${ROOMS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><select name="f" aria-label="Hvor ofte">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${k==='7'?'selected':''}>${v}</option>`).join('')}</select><button class="btn">Legg til</button></form>`;
-  const cu=all.filter(c=>c.custom);
-  if(cu.length)h+=cu.map(c=>`<div class="sp"><span>${esc(c.n)}<br><span class="mut">${esc(roomName(c.r))}</span></span><button class="btn g s" data-a="delc" data-k="${esc(c.id)}">Slett</button></div>`).join('');
-  return h+`</details>`;
+  const all=mine(),td=ymd(today()),tine=tineTask(),isNow=c=>c.due<=0&&c.last!==td;
+  const cnt=r=>all.filter(c=>c.r===r&&isNow(c)).length+(r==='kjokken'&&tine&&!tine.done?1:0);
+  const har=ROOMS.map(([r])=>r).filter(r=>r!=='annet'||all.some(c=>c.r==='annet')),lit=har.filter(cnt);
+  if(!room||!har.includes(room))room=lit[0]||'stue';
+  const rb=(r,n)=>{const c=cnt(r);return`<button class="rom${c?' lit':''}${r===room?' on':''}${r==='annet'?' annet':''}" data-a="room" data-k="${r}" aria-pressed="${r===room}" aria-label="${esc(roomName(r))}, ${c?c+' å gjøre':'ingenting nå'}"><b>${c||''}</b>${r==='annet'?'':ic(r,30)}<span>${n}</span></button>`};
+  let h=`<section class="pg"><div><h1>${lit.length?'Lys i '+lit.length+' rom':'Huset er i ro'}</h1><p class="mut">${lit.length?'Der det lyser, er det noe å gjøre.':'Alt er gjort for i dag.'}</p></div>`;
+  h+=`<div class="house"><svg class="roof" viewBox="0 0 350 74" aria-hidden="true"><path d="M262 8h26v44h-26zM0 74L175 4l175 70z"/></svg><div class="walls">${HOUSE.map(f=>`<div class="fl" style="grid-template-columns:${f.map(x=>`minmax(0,${x[2]}fr)`).join(' ')}">${f.map(([r,n])=>rb(r,n)).join('')}</div>`).join('')}${har.includes('annet')?rb('annet','Annet'):''}</div><div class="ground"></div></div>`;
+  const g=all.filter(c=>c.r===room),now=g.filter(c=>c.due<=0||c.last===td),vis=roomAll[room]?g:now;
+  h+=`<div><h2>${esc(roomName(room))}</h2>${room==='kjokken'&&tine?tineRow(tine):''}${vis.map(chRow).join('')}${!vis.length&&!(room==='kjokken'&&tine)?`<p class="mut" style="padding:8px 0">Ingenting å gjøre her nå.</p>`:''}${now.length<g.length?`<button class="more" data-a="roomall" data-k="${room}">${roomAll[room]?'Vis bare det som skal gjøres nå':'Vis alle '+g.length+' oppgavene i rommet'}</button>`:''}</div>`;
+  if(room==='bad')h+=vaskCard();
+  if(room==='gjest')h+=declCard();
+  h+=`<div class="grp"><h2>Hvor mye husarbeid?</h2>${seg('lvl',String(level()),LEVELS.map(([v,t])=>[String(v),t]),'Hvor mye husarbeid')}<p class="note">${CH.filter(x=>x[6]<=level()).length} oppgaver i alt, og maks ${todayCap()} på I dag.</p></div>`;
+  if(meIdx>=0)h+=`<div class="grp"><h2>Hvem sine oppgaver?</h2>${seg('cf',choreFilter,[['alle','Alle'],['mine','Mine']],'Hvem sine oppgaver')}</div>`;
+  const uke=all.filter(c=>c.due>0&&c.due<=7&&c.last!==td),sen=all.filter(c=>c.due>7&&c.last!==td);
+  h+=`<div><details data-dk="kommer"${dOpen.kommer?' open':''}><summary>Det som kommer</summary>${uke.length?`<p class="note">Denne uka</p>${uke.map(chRow).join('')}`:''}${sen.length?`<p class="note" style="padding-top:14px">Senere</p>${sen.map(chRow).join('')}`:''}</details>`;
+  h+=`<details data-dk="egen"${dOpen.egen?' open':''}><summary>Egne oppgaver</summary><form class="f" data-f="chore"><input name="n" placeholder="F.eks. mate katten" aria-label="Oppgave" maxlength="80" required><select name="r" aria-label="Rom">${ROOMS.map(([k,v])=>`<option value="${k}" ${k===room?'selected':''}>${esc(v)}</option>`).join('')}</select><select name="f" aria-label="Hvor ofte">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${k==='7'?'selected':''}>${v}</option>`).join('')}</select><button class="btn">Legg til</button></form>${chores().filter(c=>c.custom).map(c=>`<div class="sp"><span><b>${esc(c.n)}</b><br><span class="note">${esc(roomName(c.r))}</span></span><button class="pill" data-a="delc" data-k="${esc(c.id)}">Slett</button></div>`).join('')}</details></div>`;
+  return h+`</section>`;
 }
 /* ---------- Klesvask med varsel ---------- */
 const VASK_H=3,VAPID='BElVwY5nqVSYPBrKrtzwc8DV-svzuJLxWt7fZg_BvCP7XZssj0qqx7RCfvTYax0sHjJwCFu_F4O-oMku2q2oWWk';
-const hm2=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const hm2=d=>pad(d.getHours())+'.'+pad(d.getMinutes());
 function vaskCard(){
   const v=S.settings.vask||{},on=v.start&&!v.done;
-  if(!on)return`<div class="card vask"><div class="row" style="justify-content:space-between"><span><b>🧺 Vaskemaskin</b><br><span class="mut">Varsel etter ${VASK_H} t</span></span><button class="btn" data-a="vask-start">Satt på</button></div>${pushNote()}</div>`;
-  const st=new Date(v.start),ferdig=new Date(st.getTime()+VASK_H*36e5),klar=Date.now()>=ferdig.getTime();
-  return`<div class="card vask${klar?' klar':''}"><b>🧺 ${klar?'Vasken er ferdig!':'Vask pågår'}</b><p class="mut" style="margin:4px 0 10px">${klar?'Ferdig':'Ferdig ca.'} kl. ${hm2(ferdig)}</p><div class="row"><button class="btn" data-a="vask-done">Tatt ut</button><button class="btn g s" data-a="vask-undo">Angre</button></div>${pushNote()}</div>`;
+  const c=(t,s,b)=>`<div class="card"><div class="bar"><div><b>${t}</b><p class="mut" style="font-size:15px">${s}</p></div>${b}</div>`;
+  if(!on)return c('Vaskemaskinen','Dere får varsel etter '+VASK_H+' timer','<button class="btn s" data-a="vask-start">Satt på</button>')+pushNote()+`</div>`;
+  const ferdig=new Date(new Date(v.start).getTime()+VASK_H*36e5),klar=Date.now()>=ferdig.getTime();
+  return c(klar?'Vasken er ferdig':'Vask pågår',(klar?'Ferdig':'Ferdig ca.')+' kl. '+hm2(ferdig),`<button class="btn s${klar?' y':''}" data-a="vask-done">Tatt ut</button>`)+`<button class="more" data-a="vask-undo" style="min-height:44px">Angre, den er ikke satt på</button>`+pushNote()+`</div>`;
 }
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function pushNote(){
-  if(!pushOk())return`<p class="note" style="margin-bottom:0">Varsler krever at appen ligger på hjemskjermen.</p>`;
+  if(!pushOk())return`<p class="note">Varsler krever at appen ligger på hjemskjermen.</p>`;
   if(Notification.permission==='granted'&&lsGet('hjemmeplan-push'))return'';
-  if(Notification.permission==='denied')return`<p class="note" style="margin-bottom:0">Varsler er slått av i innstillingene.</p>`;
-  return`<p class="note" style="margin-bottom:0"><button class="btn g s" data-a="push-on">🔔 Slå på varsler</button></p>`;
+  if(Notification.permission==='denied')return`<p class="note">Varsler er slått av i innstillingene på telefonen.</p>`;
+  return`<button class="btn g s" data-a="push-on">Slå på varsler</button>`;
 }
 function devId(){let d=lsGet('hjemmeplan-dev');if(!d){d=Math.random().toString(36).slice(2,12);lsSet('hjemmeplan-dev',d)}return d}
 async function pushOn(){
@@ -868,48 +910,41 @@ function vaskStart(){
   toast('Dere får varsel om '+VASK_H+' timer');
 }
 setInterval(()=>{const v=S.settings.vask;if(v&&v.start&&!v.done&&(view==='i-dag'||view==='hus'))render()},60000);
-const roomOpen={},roomAll={};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.r)roomOpen[d.dataset.r]=d.open;else if(d.classList&&d.classList.contains('decl'))declCard.open=d.open;else if(d.classList&&d.classList.contains('basket')){if('lager' in d.dataset)vShop.lagerOpen=d.open;else vShop.open=d.open}},true);
+/* ---------- Dere to: fordeling og innstillinger ---------- */
 /* Minutter per uke for hver av dere. «Begge» deles likt. */
-function loadCard(){
+function vDere(){
   const n=names(),m=[0,0];
   chores().forEach(c=>{const w=(Number(c.mi)||10)*7/c.f;if(c.w===2){m[0]+=w/2;m[1]+=w/2}else m[c.w]+=w});
-  const mx=Math.max(m[0],m[1],1),hm=v=>{v=Math.round(v/5)*5;return v>=60?Math.floor(v/60)+' t '+(v%60?v%60+' min':''):v+' min'};
-  return`<div class="card"><b>Tid per uke</b>${[0,1].map(i=>`<div class="wbar"><span>${esc(n[i])}</span><div><i style="width:${m[i]/mx*100}%"></i></div><span>${hm(m[i])}</span></div>`).join('')}</div>`;
+  const hm=v=>{v=Math.round(v/5)*5;return v>=60?Math.floor(v/60)+' t'+(v%60?' '+v%60+' min':''):v+' min'};
+  const p=Math.min(72,Math.max(28,m[0]/(m[0]+m[1]||1)*100));
+  sheet(top('Dere to','Husarbeid per uke')+`<div><div class="split"><div class="p0" style="width:${p}%">${hm(m[0])}</div><div class="p1">${hm(m[1])}</div></div><div class="bar" style="padding-top:8px;font-weight:600"><span>${esc(n[0])}</span><span>${esc(n[1])}</span></div></div>
+  <form class="f" data-f="set"><label>Navn (blå)<input name="n0" value="${esc(n[0])}" maxlength="30"></label><label>Navn (rosa)<input name="n1" value="${esc(n[1])}" maxlength="30"></label><label>Budsjett per måned, kr<input name="b" type="number" inputmode="numeric" value="${esc(set().budget)}" min="0"></label><label>Vi handler på<select name="sd">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===shopDay()?'selected':''}>${DOWL[i]}</option>`).join('')}</select></label><button class="btn">Lagre</button></form>
+  <div class="card"><b>Varsler på denne telefonen</b>${pushNote()||'<p class="note">Varsler er på.</p>'}</div>
+  <div class="card"><b>Deling</b><p class="note">Husholdningskode: <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b><br>Samboeren lager bruker og skriver inn koden.${meIdx>=0?'<br>Logget inn som '+esc(meName())+'.':''}</p><button class="btn g s" id="logout">Logg ut</button></div>`);
 }
 function declCard(){
-  const chk=S.checks.gjesterom?.items||{},nd=DECL.filter(([id])=>chk[id]).length;
-  if(nd===DECL.length&&!declCard.open)return`<div class="card"><b>Gjesterommet er ryddet ✓</b><p class="note"><button class="btn g s" data-a="declopen">Vis ryddeplanen</button></p></div>`;
-  const next=DECL.find(([id])=>!chk[id]);
-  let h=`<details class="card decl"${declCard.open?' open':''}><summary><span><b>Ryddeplan gjesterom</b><br><span class="mut">${nd} av ${DECL.length} økter${next?' · neste: '+esc(next[1].replace(/ \(.*/,'')):''}</span></span></summary><div class="meter"><i style="width:${nd/DECL.length*100}%"></i></div><p class="note">Én økt om gangen, gjerne én i uka.</p>`;
-  DECL.forEach(([id,t,d],i)=>{const on=!!chk[id];
-    h+=`<div class="it${on?' done':''}"><input type="checkbox" id="d-${id}" data-a="chk" data-k="${id}" data-l="gjesterom" ${on?'checked':''}><label for="d-${id}"><span><b>${i+1}. ${esc(t)}</b>${next&&next[0]===id?`<br><span class="mut">${esc(d)}</span>`:''}</span></label></div>`});
-  if(nd)h+=`<div class="row" style="margin-top:10px"><button class="btn g s" data-a="reset" data-l="gjesterom">Start planen på nytt</button></div>`;
-  return h+`</details>`;
+  const chk=S.checks.gjesterom?.items||{},nd=DECL.filter(([id])=>chk[id]).length,next=DECL.find(([id])=>!chk[id]);
+  const alle=`<details data-dk="decl"${dOpen.decl?' open':''}><summary style="font-size:16px">Alle øktene</summary>${DECL.map(([id,t])=>`<div class="it${chk[id]?' done':''}"><input type="checkbox" id="d-${id}" data-a="chk" data-k="${id}" data-l="gjesterom" ${chk[id]?'checked':''}><label for="d-${id}">${esc(t)}</label></div>`).join('')}${nd?`<button class="btn g s" data-a="reset" data-l="gjesterom">Start planen på nytt</button>`:''}</details>`;
+  return`<div class="card"><b>${next?`Ryddeplan, økt ${DECL.indexOf(next)+1} av ${DECL.length}`:'Gjesterommet er ryddet'}</b><div class="okt" aria-hidden="true">${DECL.map(([id])=>`<span class="${chk[id]?'d':next&&next[0]===id?'n':''}"></span>`).join('')}</div>${next?`<p><b>${esc(next[1])}.</b> ${esc(next[2])}</p><button class="btn s" data-a="okt" data-k="${next[0]}" style="align-self:flex-start">Økta er gjort</button>`:''}${alle}</div>`;
 }
 function spentIn(mk){return Object.values(S.spend).filter(s=>String(s.d||'').slice(0,7)===mk).reduce((t,s)=>t+(Number(s.a)||0),0)}
+function belopArk(t){
+  sheet(top('Hva kostet det?')+`<form class="f" data-f="spend"><label class="belop"><input name="a" type="number" inputmode="decimal" placeholder="0" aria-label="Beløp i kroner" required min="1" step="any">kr</label><select name="t" aria-label="Type">${[['u','Ukeshandel'],['m','Månedshandel'],['a','Annet']].map(([k,n])=>`<option value="${k}" ${k===t?'selected':''}>${n}</option>`).join('')}</select><input name="d" type="date" value="${ymd(today())}" aria-label="Dato"><input name="n" placeholder="Butikk eller notat" aria-label="Notat" maxlength="60" style="flex-basis:100%"><button class="btn y">Lagre</button></form>`);
+  $('#sheetIn [name=a]').focus();
+}
 function vBud(){
   const[y,m]=curM.split('-').map(Number),b=set().budget,mc=monthCost(curM),sp=spentIn(curM);
-  let h=`<div class="bar"><h2>Budsjett</h2>${monthNav()}</div>`;
-  h+=`<div class="stats"><div class="stat"><b>${kr(sp)}</b><span>brukt av ${kr(b)}</span></div><div class="stat"><b style="color:${b-sp<0?'var(--bad)':'var(--ok)'}">${kr(b-sp)}</b><span>igjen</span></div></div>`;
-  h+=`<div class="meter"><i class="${sp>b?'over':''}" style="width:${Math.min(100,sp/b*100)}%"></i></div>`;
+  let h=`<section class="pg"><h1>Handel</h1>${shopSeg()}${monthNav()}<div class="bal"><p>${b-sp<0?'Over budsjettet':'Igjen i '+MON[m-1]}</p><b>${kr(Math.abs(b-sp))}</b><div class="meter"><i class="${sp>b?'over':''}" style="width:${b?Math.min(100,sp/b*100):0}%"></i></div><p>${kr(sp)} brukt av ${kr(b)}</p></div><button class="btn y" data-a="belop" data-k="u">Før handletur</button>`;
   /* Plan mot faktisk: anslaget for hver handleuke mot det dere har ført som ukeshandel den uka */
   const ws=[];let w=shopStart(new Date(y,m-1,1));while(w<=new Date(y,m,0)){ws.push(w);w=addD(w,7)}
-  const sp2=Object.values(S.spend),inW=(x,w)=>{const d=String(x.d||'');return d>=ymd(w)&&d<=ymd(addD(w,6))};
-  const pfr=[['Månedshandel',mc.mc,sp2.filter(x=>x.t==='m'&&String(x.d||'').slice(0,7)===curM).reduce((t,x)=>t+(Number(x.a)||0),0),true]]
-    .concat(ws.map(w=>[shopDay()===1?'Uke '+isoW(w):'Fra '+dm(w),weekCost(w),sp2.filter(x=>(x.t||'u')==='u'&&inW(x,w)).reduce((t,x)=>t+(Number(x.a)||0),0),w<=today()]));
-  const annet=sp2.filter(x=>x.t==='a'&&String(x.d||'').slice(0,7)===curM).reduce((t,x)=>t+(Number(x.a)||0),0);
-  const mx=Math.max(...pfr.map(r=>Math.max(r[1],r[2])),1);
-  h+=`<div class="card"><b>Plan mot faktisk</b><p class="note">Strek = anslått, fylt = brukt.</p>`+pfr.map(([t,est,act,past])=>`<div class="pf"><span>${t}</span><div><s style="width:${est/mx*100}%"></s><i class="${act>est*1.05?'over':''}" style="width:${act/mx*100}%"></i></div><span>${past||act?`<b class="${act>est*1.05?'bad':act?'good':''}">${act?kr(act):'–'}</b><br>`:''}<span class="mut">${kr(est)}</span></span></div>`).join('')+
-    (annet?`<p class="note">Annet denne måneden: ${kr(annet)}</p>`:'')+`</div>`;
-  h+=`<div class="card"><b>Før handletur</b><form class="f" data-f="spend"><input name="a" type="number" inputmode="decimal" placeholder="Beløp i kr" aria-label="Beløp" required min="1" step="any"><select name="t" aria-label="Type"><option value="u">Ukeshandel</option><option value="m">Månedshandel</option><option value="a">Annet</option></select><input name="n" placeholder="Butikk eller notat" aria-label="Notat" maxlength="60"><input name="d" type="date" value="${ymd(today())}" aria-label="Dato"><button class="btn">Lagre</button></form>`;
+  const sp2=Object.values(S.spend),inW=(x,w)=>{const d=String(x.d||'');return d>=ymd(w)&&d<=ymd(addD(w,6))},sum=l=>l.reduce((t,x)=>t+(Number(x.a)||0),0);
+  const pfr=[['Månedshandel',mc.mc,sum(sp2.filter(x=>x.t==='m'&&String(x.d||'').slice(0,7)===curM))]]
+    .concat(ws.map(w=>[shopDay()===1?'Uke '+isoW(w):'Fra '+dm(w),weekCost(w),sum(sp2.filter(x=>(x.t||'u')==='u'&&inW(x,w)))]));
+  const annet=sum(sp2.filter(x=>x.t==='a'&&String(x.d||'').slice(0,7)===curM)),mx=Math.max(...pfr.map(r=>Math.max(r[1],r[2])),1)*1.03;
+  h+=`<div class="grp" style="gap:14px"><div><h2 style="font-size:23px">Brukt mot planen</h2><p class="note">Streken viser hva planen anslo.</p></div>${pfr.map(([t,est,act])=>`<div class="pf"><div><b>${t}</b><span>${act?kr(act):`<span class="mut">Plan ${kr(est)}</span>`}</span></div><div class="t"><i class="${act>est*1.05?'over':''}" style="width:${act/mx*100}%"></i><s style="left:${est/mx*100}%"></s></div></div>`).join('')}${annet?`<p class="note">Annet denne måneden: ${kr(annet)}</p>`:''}</div>`;
   const rows=Object.entries(S.spend).filter(([,s])=>String(s.d||'').slice(0,7)===curM).sort((a,b)=>String(b[1].d).localeCompare(String(a[1].d)));
-  h+=rows.length?rows.map(([id,s])=>`<div class="sp"><span><b>${kr(Number(s.a)||0)}</b> ${esc(s.n||'')}<br><span class="mut">${esc(String(s.d||'').split('-').reverse().join('.'))} · ${({m:'Månedshandel',a:'Annet'})[s.t]||'Ukeshandel'}${s.by?' · '+esc(s.by):''}</span></span><button class="btn g s" data-a="dels" data-k="${esc(id)}">Slett</button></div>`).join(''):`<p class="mut">Ingen ennå.</p>`;
-  h+=`</div>`;
-  const n=names();
-  h+=`<div class="card"><b>Innstillinger</b><form class="f" data-f="set"><input name="n0" value="${esc(n[0])}" aria-label="Navn 1" maxlength="30"><input name="n1" value="${esc(n[1])}" aria-label="Navn 2" maxlength="30"><input name="b" type="number" value="${esc(b)}" aria-label="Månedsbudsjett i kr" min="0"><button class="btn">Lagre</button></form><p class="note">Navn og månedsbudsjett.</p></div>`;
-  h+=`<div class="card"><b>Deling</b><p class="note">Husholdningskode: <b style="font-size:20px;color:var(--ink);letter-spacing:.05em">${esc(HH?HH.code:'')}</b><br>Samboeren lager bruker og skriver inn koden.</p><button class="btn g s" id="logout">Logg ut</button></div>`;
-  return h;
+  h+=`<div><h2>Handleturer</h2>${rows.length?rows.map(([id,s])=>`<div class="sp"><span><b>${kr(Number(s.a)||0)}</b> ${esc(s.n||'')}<br><span class="note">${esc(dm(pd(s.d)))}, ${({m:'månedshandel',a:'annet'})[s.t]||'ukeshandel'}${s.by?', '+esc(s.by):''}</span></span><button class="pill" data-a="dels" data-k="${esc(id)}">Slett</button></div>`).join(''):`<p class="mut" style="padding-top:8px">Ingen ført ennå.</p>`}</div>`;
+  return h+`</section>`;
 }
 
 /* ---------- Ark (oppskrift / velg rett) ---------- */
@@ -918,12 +953,17 @@ function closeSheet(){$('#sheet').classList.remove('on');document.body.classList
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function openRec(k){
-  const r=rec(dinner(pd(k)));if(!r)return;const d=pd(k);
-  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]} · ${r.t} min · ca. ${kr(rCost(r)/2)} per porsjon</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>${esc(r.n)}</h2>${macros(r,true)}${R.includes(r)?smakRow(r.id):''}<h3 style="margin-top:16px;font-size:20px">Ingredienser (${r.own?'som skrevet':'2 store porsjoner'})</h3><ul>${r.i.map(([k,q])=>`<li>${fmtQ(q,I[k][1])} ${I[k][0].toLowerCase()}</li>`).join('')}</ul><h3 style="font-size:20px">Slik gjør du</h3>${r.s.length?`<ol>${r.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mut">Ingen fremgangsmåte lagt inn.</p>'}<div class="row"><button class="btn" data-a="pick" data-k="${k}">Bytt rett</button>${r.own?`<button class="btn g" data-a="recedit" data-k="${esc(r.id)}">Endre oppskrift</button>`:''}<button class="btn g" data-a="close">Lukk</button></div>`);
+  const d=pd(k),r=rec(dinner(d));if(!r)return;
+  sheet(top(esc(r.n),`${dLong(d)}<br>${[r.t+' min',r.m[1]?r.m[1]+' g protein':'',r.m[2]?r.m[2]+' g karbo':'',r.m[3]?r.m[3]+' g fett':'',r.m[0]?r.m[0]+' kcal':'','ca. '+kr(rCost(r)/2)+' per porsjon'].filter(Boolean).join(', ')}`)
+  +`<div class="tri">${smakRow(r.id)}<button class="btn g s" data-a="pick" data-k="${k}">Bytt</button></div>`
+  +`<div><h3>Finn fram</h3><p class="note">${r.own?'Mengder som skrevet':'Til 2 store porsjoner'}</p>${r.i.map(([k,q])=>`<div class="ing"><span>${esc(I[k][0])}</span><b>${esc(fmtR(q,I[k][1]))}</b></div>`).join('')}</div>`
+  +`<div><h3>Slik gjør du</h3>${r.s.length?r.s.map((s,i)=>`<button class="step" data-a="step" aria-pressed="false"><b>${i+1}</b><span>${esc(s)}</span></button>`).join(''):'<p class="mut">Ingen fremgangsmåte lagt inn.</p>'}</div>${r.own?`<button class="btn g" data-a="recedit" data-k="${esc(r.id)}">Endre oppskrift</button>`:''}`);
 }
+/* I oppskriften vises halve løk og kvart kål som brøk. På handlelista rundes det opp. */
+const fmtR=(q,u)=>{if(u==='g'||u==='-')return fmtQ(q,u);const h=Math.floor(q+1e-9),r=q-h,b=Math.abs(r-.5)<.01?'½':Math.abs(r-.25)<.01?'¼':Math.abs(r-.75)<.01?'¾':'';return(b?(h||'')+b:String(Math.round(q*100)/100).replace('.',','))+' '+u};
 function smakRow(id){
   const v=smak()[id]||0;
-  return`<div class="row" style="margin-top:12px"><button class="btn g s" data-a="smak" data-k="${id}" data-v="1" aria-pressed="${v===1}" style="${v===1?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))':''}">❤️ ${v===1?'Favoritt':'Liker'}</button><button class="btn g s" data-a="smak" data-k="${id}" data-v="-1" aria-pressed="${v===-1}" style="${v===-1?'border-color:var(--bad)':''}">👎 ${v===-1?'Kommer ikke med':'Ikke igjen'}</button></div><p class="note">Favoritter kommer oftere i nye planer. Tommel ned kommer ikke med.</p>`;
+  return`<button class="btn g s${v===1?' liked':''}" data-a="smak" data-k="${id}" data-v="1" aria-pressed="${v===1}">${v===1?'Favoritt':'Liker'}</button><button class="btn g s${v===-1?' nope':''}" data-a="smak" data-k="${id}" data-v="-1" aria-pressed="${v===-1}">Ikke igjen</button>`;
 }
 /* ---------- Egne oppskrifter ----------
    Lagres i settings/opp-<id>: {n, c, t, p (protein), k (kcal), i: [linjer], s: [linjer]}.
@@ -956,12 +996,12 @@ function loadOwn(){
 }
 function recForm(id){
   const v=id?S.settings[id]||{}:{};
-  sheet(`<div class="row top"><span></span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>${id?'Endre oppskrift':'Ny oppskrift'}</h2>
+  sheet(`${top(id?'Endre oppskrift':'Ny oppskrift')}
   <form class="f rf" data-f="rec" data-id="${esc(id||'')}">
   <input name="n" placeholder="Navn på retten" aria-label="Navn" maxlength="60" required value="${esc(v.n||'')}">
   <div class="row"><select class="fi" name="c" aria-label="Type">${[['k','Kylling'],['d','Karbonadedeig'],['f','Fisk og egg'],['x','Fredagskos']].map(([c,t])=>`<option value="${c}" ${v.c===c?'selected':''}>${t}</option>`).join('')}</select><input class="fi" name="t" type="number" inputmode="numeric" min="1" max="600" placeholder="Minutter" aria-label="Minutter" value="${esc(v.t||'')}"></div>
-  <div class="row"><input class="fi" name="p" type="number" inputmode="numeric" min="0" max="300" placeholder="Protein per porsjon (g)" aria-label="Protein per porsjon i gram" value="${esc(v.p||'')}"><input class="fi" name="k" type="number" inputmode="numeric" min="0" max="3000" placeholder="Kcal per porsjon" aria-label="Kcal per porsjon" value="${esc(v.k||'')}"></div>
-  <label class="note" for="recI" style="margin-bottom:0">Ingredienser til 2 porsjoner, én per linje</label>
+  <div class="row"><input class="fi" name="p" type="number" inputmode="numeric" min="0" max="300" placeholder="Protein, gram" aria-label="Protein per porsjon i gram" value="${esc(v.p||'')}"><input class="fi" name="k" type="number" inputmode="numeric" min="0" max="3000" placeholder="Kcal" aria-label="Kcal per porsjon" value="${esc(v.k||'')}"></div>
+  <label class="note" for="recI" style="margin-bottom:0">Protein og kcal er per porsjon. Ingredienser til 2 porsjoner, én per linje</label>
   <textarea class="fi" id="recI" name="i" rows="7" required placeholder="400 g kyllingfilet&#10;1 boks kikerter&#10;2 ss soyasaus&#10;1 løk" style="padding:10px">${esc((v.i||[]).join('\n'))}</textarea>
   <p class="note" style="margin:0">Varer appen kjenner får pris og riktig plass på handlelista. Andre havner under Ekstra.</p>
   <label class="note" for="recS" style="margin-bottom:0">Slik gjør du, ett steg per linje (valgfritt)</label>
@@ -969,16 +1009,15 @@ function recForm(id){
   <div class="row"><button class="btn">Lagre</button>${id?`<button type="button" class="btn g" data-a="recdel" data-k="${esc(id)}">Slett</button>`:''}</div></form>`);
 }
 function pick(k){
-  const cur=dinner(pd(k)),d=pd(k);
-  const grp=[['k','Kylling'],['d','Karbonadedeig'],['f','Fisk og egg'],['x','Fredagskos']];
-  sheet(`<div class="row top"><span class="mut">${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}</span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Velg middag</h2>`+grp.map(([c,t])=>`<div class="sec"><span class="tag t-${c}"></span>${t}</div>`+R.filter(r=>r.c===c).sort((a,b)=>(smak()[b.id]||0)-(smak()[a.id]||0)).map(r=>`<button class="pick${r.id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${r.id}"${smak()[r.id]===-1?' style="opacity:.5"':''}><span>${smak()[r.id]===1?'❤️ ':smak()[r.id]===-1?'👎 ':''}${esc(r.n)}</span><span class="mut">${r.m[1]?r.m[1]+' g prot · ':''}${r.own?'egen':kr(rCost(r)/2)}</span></button>`).join('')).join('')+`<button class="more" data-a="recnew" style="margin-top:8px">+ Legg inn egen oppskrift</button><div class="sec">Annet</div>`+Object.entries(RX).map(([id,v])=>`<button class="pick${id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${id}"><span>${v.n}</span></button>`).join('')+(cur?`<button class="pick" data-a="set" data-k="${k}" data-r=""><span class="mut">Fjern middag</span></button>`:''));
+  const cur=dinner(pd(k)),sm=smak();
+  sheet(top('Velg middag',dLong(pd(k)))+`<div>`+TYPES.map(([c,t])=>`<div class="sec"><span class="tag t-${c}"></span>${t}</div>`+R.filter(r=>r.c===c).sort((a,b)=>(sm[b.id]||0)-(sm[a.id]||0)).map(r=>`<button class="pick${r.id===cur?' cur':''}${sm[r.id]===-1?' no':''}" data-a="set" data-k="${k}" data-r="${r.id}"><span><b>${esc(r.n)}</b>${sm[r.id]===1?'<br><span class="note">Favoritt</span>':sm[r.id]===-1?'<br><span class="note">Ikke igjen</span>':r.own?'<br><span class="note">Egen oppskrift</span>':''}</span><span class="mut">${r.m[1]?r.m[1]+' g protein<br>':''}${r.t} min</span></button>`).join('')).join('')+`<div class="sec">Annet</div>`+Object.entries(RX).map(([id,v])=>`<button class="pick${id===cur?' cur':''}" data-a="set" data-k="${k}" data-r="${id}"><b>${v.n}</b></button>`).join('')+(cur?`<button class="pick" data-a="set" data-k="${k}" data-r=""><span class="mut">Fjern middag</span></button>`:'')+`</div><button class="btn g" data-a="recnew">Legg inn egen oppskrift</button>`);
 }
 function confirmGen(){
   const[y,m]=curM.split('-').map(Number),ku=keepUntil(),last=ymd(new Date(y,m,0)),first=ymd(new Date(y,m-1,1));
   if(last<=ku){toast('Denne måneden er over');return}
   if(!S.plan[curM]){write('plan',curM,{days:newPlan(curM)},'set');toast('Plan for '+MON[m-1]+' er laget');return}
   const fra=ku<first?null:addD(pd(ku),1);
-  sheet(`<div class="row top"><span></span><button class="ib" data-a="close" aria-label="Lukk">✕</button></div><h2>Lage ny plan?</h2><p>${fra?`Middagene fra ${DOWL[fra.getDay()]} ${fra.getDate()}. ${MON[fra.getMonth()]} og ut måneden byttes ut med en ny blanding. Dagene før beholdes${ku>ymd(today())?', også resten av uka dere har handlet til':''}.`:`Alle middagene i ${MON[m-1]} byttes ut med en ny blanding.`} Endringer dere har gjort på disse dagene forsvinner.</p><div class="row"><button class="btn" data-a="gen-yes">Ja, lag ny plan</button><button class="btn g" data-a="close">Avbryt</button></div>`);
+  sheet(`${top('Lage ny plan?')}<p>${fra?`Middagene fra ${DOWL[fra.getDay()]} ${fra.getDate()}. ${MON[fra.getMonth()]} og ut måneden byttes ut med en ny blanding. Dagene før beholdes${ku>ymd(today())?', også resten av uka dere har handlet til':''}.`:`Alle middagene i ${MON[m-1]} byttes ut med en ny blanding.`} Endringer dere har gjort på disse dagene forsvinner.</p><div class="row"><button class="btn" data-a="gen-yes">Ja, lag ny plan</button><button class="btn g" data-a="close">Avbryt</button></div>`);
 }
 
 /* ---------- Klikk og skjema ---------- */
@@ -991,14 +1030,22 @@ document.addEventListener('click',async e=>{
   else if(a==='pick')pick(k);
   else if(a==='close')closeSheet();
   else if(a==='set'){closeSheet();if(b.dataset.r)setDay(k,b.dataset.r);else{const mk=k.slice(0,7),days={...(S.plan[mk]?.days||{})};delete days[k];write('plan',mk,{days},'set')}}
-  else if(a==='gen'){if(view==='i-dag')curM=mkey(today());confirmGen()}
+  else if(a==='gen'){curM=k;confirmGen()}
   else if(a==='genm'){if(!S.plan[k]){write('plan',k,{days:newPlan(k)},'set');toast('Plan for '+MON[Number(k.slice(5))-1]+' er laget')}}
   else if(a==='gen-yes'){closeSheet();write('plan',curM,{days:newPlan(curM)},'set');toast('Ny plan er laget')}
-  else if(a==='kind'){shopKind=k;render(true)}
+  else if(a==='kind'){if(k==='p')location.hash='budsjett';else{shopKind=k;if(view==='handel')render(true);else location.hash='handel'}}
+  else if(a==='pv'){planMnd=k==='m';render(true)}
+  else if(a==='p-1'||a==='p+1'){pOff+=a==='p+1'?1:-1;render(true)}
+  else if(a==='sel'){selD=k;render(true)}
+  else if(a==='room'){room=k;render(true)}
+  else if(a==='dere')vDere();
+  else if(a==='me'){meIdx=meIdx===0?1:0;lsSet('hjemmeplan-me',meIdx);render(true);vDere()}
+  else if(a==='belop')belopArk(k);
+  else if(a==='step')b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+  else if(a==='tine'){const d=ymd(today());write('checks','tine',{items:{[d]:!S.checks.tine?.items?.[d]}},'update')}
+  else if(a==='okt'){write('checks','gjesterom',{items:{[k]:true}},'update');toast('Økta er gjort',['Angre',()=>write('checks','gjesterom',{items:{[k]:false}},'update')])}
   else if(a==='cf'){choreFilter=k;render(true)}
-  else if(a==='cv'){choreView=k;render(true)}
-  else if(a==='declopen'){declCard.open=true;render(true)}
-  else if(a==='goshop'){shopKind='u';wOff=0;location.hash='handel'}
+  else if(a==='goshop'){shopKind='u';wOff=0}
   else if(a==='roomall'){roomAll[k]=!roomAll[k];render(true)}
   else if(a==='vask-start')vaskStart();
   else if(a==='vask-done'){write('settings','vask',{done:true},'update');toast('Fint! Husk å brette og legge bort')}
@@ -1016,11 +1063,10 @@ document.addEventListener('click',async e=>{
   else if(a==='who'){const c=chores().find(x=>x.id===k);if(c)write('chores',k,{w:(c.w+1)%3},'update')}
   else if(a==='delc'||a==='delx'||a==='dels'){const col={delc:'chores',delx:'extras',dels:'spend'}[a],old=S[col][k];write(col,k,null,'delete');if(old)toast('Slettet',['Angre',()=>write(col,k,old,'set')])}
   else if(a==='reset'){const l=b.dataset.l;write('checks',l,{items:{}},'set');Object.entries(S.extras).forEach(([id,v])=>{if(v.list===l&&v.done)write('extras',id,{done:false},'update')})}
-  else if(a==='copy'){const its=(vShop.items||[]).filter(x=>!x.done);const txt=its.map(x=>'- '+x.n+(x.qt?' ('+x.qt+')':'')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Listen er kopiert')}catch(err){sheet(`<h2>Kopier listen</h2><p class="note">Merk teksten og kopier den.</p><textarea class="fi" style="width:100%;min-height:50vh;padding:10px">${esc(txt)}</textarea><button class="btn g" data-a="close">Lukk</button>`)}}
+  else if(a==='copy'){const its=(vShop.items||[]).filter(x=>!x.done);const txt=its.map(x=>'- '+x.n+(x.qt?' ('+x.qt+')':'')).join('\n');try{await navigator.clipboard.writeText(txt);toast('Lista er kopiert')}catch(err){sheet(`${top('Kopier lista')}<p class="note">Merk teksten og kopier den.</p><textarea class="fi" style="width:100%;min-height:50vh;padding:10px">${esc(txt)}</textarea>`)}}
 });
 document.addEventListener('change',e=>{
   const c=e.target;
-  if(c.dataset.a==='shopday'){const v=Number(c.value);c.blur();write('settings','main',{...set(),shopDay:v},'set');wOff=0;toast('Handleuka starter nå på '+DOWL[v]);return}
   if(c.dataset.a!=='chk')return;
   const k=c.dataset.k,l=c.dataset.l;
   if(k.startsWith('x-'))write('extras',k.slice(2),{done:c.checked},'update');
@@ -1045,7 +1091,9 @@ document.addEventListener('submit',e=>{
   if(f.dataset.f==='extra'&&v.n.trim())write('extras',id,{n:v.n.trim(),c:Number(v.c)||0,list:f.dataset.l,done:false},'set');
   if(f.dataset.f==='chore'&&v.n.trim())write('chores','c'+id,{n:v.n.trim(),f:Number(v.f),r:v.r||'annet',custom:true,w:2},'set');
   if(f.dataset.f==='spend'&&Number(v.a)>0)write('spend',id,{a:Number(v.a),t:['u','m','a'].includes(v.t)?v.t:'u',n:v.n.trim(),d:v.d||ymd(today()),by:meName()},'set').then(()=>toast('Lagret'));
-  if(f.dataset.f==='set')write('settings','main',{...set(),names:[v.n0.trim()||'Person 1',v.n1.trim()||'Person 2'],budget:Number(v.b)||0},'set').then(()=>toast('Lagret'));
+  if(f.dataset.f==='set')write('settings','main',{...set(),names:[v.n0.trim()||'Person 1',v.n1.trim()||'Person 2'],budget:Number(v.b)||0,shopDay:Number(v.sd)},'set').then(()=>toast('Lagret'));
+  if(f.dataset.f==='set'||f.dataset.f==='spend')closeSheet();
+  if(f.dataset.f==='set')wOff=0;
   f.reset();document.activeElement?.blur();setTimeout(()=>render(true),0);
 });
 route();
