@@ -131,6 +131,8 @@ details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .f.rf{display:grid;gap:10px}.f.rf .row>*{flex:1 1 8em}.f.rf textarea{border-radius:16px;padding:10px 14px}
 .bal{background:var(--gran);color:var(--granink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .bal p{color:var(--granmut)}.bal b{font-family:var(--h);font-size:46px;line-height:1;letter-spacing:-.02em}.bal .meter{height:12px;background:var(--gran2)}.bal .meter i{background:var(--gul)}.bal .meter i.over{background:#ff9474}
+.bal.ri{align-items:center;text-align:center;gap:6px}.bal.ri b{font-size:64px;font-variant-numeric:tabular-nums}.btn.xl{min-height:92px;font-size:23px;border-radius:24px}.btn.tel{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:2px}.stats span{color:var(--mut);font-size:14px}.stats .big{font-size:20px;color:var(--ink)}
 .pf{display:flex;flex-direction:column;gap:6px}.pf>div:first-child{display:flex;justify-content:space-between;gap:8px}.pf>div:first-child b{font-weight:600}
 .pf .t{position:relative;height:16px;border-radius:5px;background:var(--track)}
 .pf i{display:block;height:100%;border-radius:5px;background:var(--pri)}.pf i.over{background:var(--bad)}
@@ -388,6 +390,8 @@ const DECL=[
 ['g9','Kjør det bort (30 min)','Kjør Gi bort-posen til Fretex eller en UFF-container, og søppelet til søppel eller gjenvinning. Ikke la posene bli stående.'],
 ['g10','Gjør rent og re opp (30 min)','Støvsug, vask gulvet, tørk støv og re opp senga med rent sengetøy. Gjesterommet er ferdig.']
 ];
+/* Sjekkliste for når dere drar på føden: [id, hva]. Avkrysningen ligger i checks/foden, egne ting i extras med list 'foden'. */
+const FODEN=[['bag','Fødebag til begge'],['nest','Carry nest'],['lader','Lang lader'],['hoyt','Høyttaler'],['brev','Fødebrev'],['papir','Gravidpapirer i blå mappe'],['snacks','Drikke og snacks']];
 const DOW=['Søn','Man','Tir','Ons','Tor','Fre','Lør'];
 const MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 
@@ -733,16 +737,16 @@ sov:'M3 6v14M3 17h18M21 20v-6a3 3 0 00-3-3H3M6.5 11V9H11v2',
 trapp:'M3 20h4.5v-4H12v-4h4.5V8H21V4',
 gjest:'M4 8h16v12H4zM9 8V5h6v3M9 8v12M15 8v12',
 bad:'M3 12h18v3a5 5 0 01-5 5H8a5 5 0 01-5-5zM6 12V6a2.5 2.5 0 015 0M7 20v1.5M17 20v1.5',
-annet:'M12 4v16M4 12h16',
+annet:'M12 4v16M4 12h16',tlf:'M6 3h3l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z',
 oppvask:'M4 13a8 8 0 0016 0zM8 9V4M12 9V3M16 9V4',benk:'M4 15h16v4H4zM7 11c2-2 4 2 6 0s3-1 4-1M12 15v-1',rydd:'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',reseng:'M3 6v14M3 17h18M21 20v-6a3 3 0 00-3-3H3M6.5 11V9H11v2'};
 const ic=(n,s=24)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.annet}"/></svg>`;
 /* Huset i snitt: etasjene med rommene, og hvor brede de er */
 const HOUSE=[[['barn','Barn',1],['sov','Soverom',1.15],['trapp','Trapp',.9],['gjest','Gjest',.95],['bad','Bad',1]],[['stue','Stue',1.5],['kjokken','Kjøkken',1.25],['gang','Gang',.8],['wc','WC',.72],['bod','Bod',.73]]];
-const views=['i-dag','middager','handel','hus','budsjett'];
+const views=['i-dag','middager','handel','hus','budsjett','foden','rier'];
 let view='i-dag',curM=mkey(today()),wOff=0,shopKind='u',choreFilter='alle',pending=false;
 let planMnd=false,pOff=0,selD='',room='';
 const dOpen={},roomAll={};
-function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';if(view==='hus')room='';const nv=view==='budsjett'?'handel':view;document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.v===nv;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});render(true);window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=views.includes(h)?h:'i-dag';if(view==='hus')room='';const nv=view==='budsjett'?'handel':view==='foden'||view==='rier'?'i-dag':view;document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.v===nv;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});render(true);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function render(force){
   const ae=document.activeElement;
@@ -750,7 +754,7 @@ function render(force){
   pending=false;
   if(!ensureNext.done&&(mode==='local'||loaded.plan)){ensureNext.done=true;setTimeout(ensureNext,800)}
   loadOwn();syncTine();
-  $('#main').innerHTML=({'i-dag':vToday,middager:vPlan,handel:vShop,hus:vHus,budsjett:vBud})[view]();
+  $('#main').innerHTML=({'i-dag':vToday,middager:vPlan,handel:vShop,hus:vHus,budsjett:vBud,foden:vFoden,rier:vRier})[view]();
 }
 $('#main').addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.dk;if(k)dOpen[k]=e.target.open},true);
@@ -790,6 +794,7 @@ function vToday(){
   else h+=`<div class="mid"><h1>Ingen middag planlagt</h1></div><div class="row"><button class="btn y" data-a="pick" data-k="${td}">Velg en rett</button>${S.plan[mkey(t)]?'':`<button class="btn g" data-a="gen" data-k="${mkey(t)}">Lag plan for ${MON[t.getMonth()]}</button>`}</div>`;
   h+=`</section><section class="pg" style="gap:22px;--top:0px">`;
   const v=S.settings.vask;if(v?.start&&!v.done)h+=vaskCard();
+  h+=fodenCard();
   if(daily.length)h+=`<div class="tiles">${daily.map(c=>{const d=c.last===td;return`<button class="tile${d?' did':''}" data-a="done" data-k="${esc(c.id)}" aria-pressed="${d}">${ic(d?'hake':IC[c.id]?c.id:c.r,22)}<span>${esc(c.n)}</span></button>`}).join('')}</div>`;
   h+=`<div><div class="bar"><h2>Å gjøre i dag</h2>${goal?`<span>${n} av ${goal}</span>`:''}</div>${tine?tineRow(tine):''}${show.concat(did).map(chRow).join('')}`;
   if(!goal)h+=`<p class="mut" style="padding-top:8px">Ingenting i dag.</p>`;else if(n===goal)h+=`<p style="padding-top:12px;font-weight:600">Dagens er gjort. Resten kan vente.</p>`;
@@ -910,6 +915,70 @@ function vaskStart(){
   toast('Dere får varsel om '+VASK_H+' timer');
 }
 setInterval(()=>{const v=S.settings.vask;if(v&&v.start&&!v.done&&(view==='i-dag'||view==='hus'))render()},60000);
+/* ---------- Sjekkliste til føden ---------- */
+function fodenItems(){
+  const c=S.checks.foden?.items||{};
+  return FODEN.map(([key,n])=>({key,n,done:!!c[key]})).concat(Object.entries(S.extras).filter(([,v])=>v.list==='foden').sort((a,b)=>a[0]<b[0]?-1:1).map(([id,v])=>({key:'x-'+id,id,n:String(v.n||''),done:!!v.done})));
+}
+const fodenLeft=l=>{const n=l.filter(x=>!x.done).length;return n?n+' ting igjen':'Alt er med'};
+const fodenCard=()=>`<div class="duo"><a href="#foden"><span>Til føden</span><span class="big">${fodenLeft(fodenItems())}</span></a><a href="#rier"><span>Rieteller</span><span class="big" data-tick="kort">${rieKort()}</span></a></div>`;
+const fodenTop=()=>`<div class="bar" style="justify-content:flex-start"><a class="ib" href="#i-dag" aria-label="Tilbake til I dag" style="color:inherit">${ic('v',20)}</a><h1>Føden</h1></div>${seg('fseg',view,[['foden','Sjekkliste'],['rier','Rier']],'Vis')}`;
+/* Nummeret til fødeavdelingen ligger i settings/foden, ikke i koden */
+const fodenTlf=()=>String(S.settings.foden?.tlf||'').replace(/[^\d+]/g,'');
+const tlfVis=t=>/^\d{8}$/.test(t)?(/^[49]/.test(t)?t.replace(/(\d{3})(\d{2})(\d{3})/,'$1 $2 $3'):t.replace(/(\d{2})(?=\d)/g,'$1 ')):t;
+const ringKnapp=()=>{const t=fodenTlf();return t?`<a class="btn tel" href="tel:${t}">${ic('tlf',20)}Ring føden, ${tlfVis(t)}</a>`:''};
+function vFoden(){
+  const l=fodenItems(),got=l.filter(x=>x.done).length,t=fodenTlf();
+  return`<section class="pg">${fodenTop()}${ringKnapp()}
+  <div class="bar"><p class="big">${fodenLeft(l)}</p><span class="mut">${got} av ${l.length}</span></div><div class="meter"><i style="width:${got/l.length*100}%"></i></div>
+  <div class="list">${l.map(x=>`<div class="it${x.done?' done':''}"><input type="checkbox" id="fo-${esc(x.key)}" data-a="chk" data-k="${esc(x.key)}" data-l="foden" ${x.done?'checked':''}><label for="fo-${esc(x.key)}">${esc(x.n)}</label>${x.id?`<button class="x" data-a="delx" data-k="${esc(x.id)}" aria-label="Fjern ${esc(x.n)}">${ic('kryss',18)}</button>`:''}</div>`).join('')}</div>
+  <form class="f add" data-f="extra" data-l="foden"><input name="n" placeholder="Legg til noe" aria-label="Ny ting på lista" maxlength="80" required enterkeyhint="done"><button class="btn" aria-label="Legg til">${ic('pluss',22)}</button></form>
+  ${got?`<button class="btn g s" data-a="reset" data-l="foden" style="align-self:flex-start">Fjern alle kryss</button>`:''}
+  <details data-dk="tlf"${dOpen.tlf||!t?' open':''}><summary>Nummer til føden</summary><form class="f" data-f="tlf"><input name="t" type="tel" inputmode="tel" placeholder="Telefonnummer" aria-label="Nummer til fødeavdelingen" maxlength="20" value="${esc(t)}"><button class="btn">Lagre</button></form></details></section>`;
+}
+/* ---------- Rieteller ----------
+   settings/rier: {items: {id: {s: start, e: slutt}}} i millisekunder. Slettede rier er null.
+   Trykker dere «starter» på begge telefonene samtidig, regnes det som én ri. */
+function rier(){
+  const o=[];
+  Object.entries(S.settings.rier?.items||{}).filter(([,v])=>v&&v.s).sort((a,b)=>a[1].s-b[1].s).forEach(([id,v])=>{
+    const p=o[o.length-1];
+    if(p&&v.s-p.s<20000&&!(p.e&&p.e<=v.s)){p.ids.push(id);p.e=p.e||v.e||0}
+    else o.push({ids:[id],s:v.s,e:v.e||0})});
+  /* Mellomrom regnes fra start til start. Mer enn to timer er en pause, ikke et mellomrom. */
+  o.forEach((x,i)=>{const d=i?x.s-o[i-1].s:0;x.gap=d&&d<=72e5?d:0});
+  return o;
+}
+const rieNaa=l=>{const x=l[l.length-1];return x&&!x.e?x:null};
+const klokke=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600);return(h?h+':'+pad(Math.floor(t/60)%60):Math.floor(t/60))+':'+pad(t%60)};
+const varer=ms=>{const t=Math.max(0,Math.round(ms/1000)),m=Math.floor(t/60);return m?m+' min'+(t%60?' '+t%60+' s':''):t+' s'};
+function rieKort(){
+  const l=rier(),x=l[l.length-1];if(!x)return'Start';if(!x.e)return'Ri pågår';
+  const m=Math.floor((Date.now()-x.s)/6e4);return m<1?'Nå nettopp':m<120?m+' min siden':'Start';
+}
+function rieTid(){const l=rier(),x=l[l.length-1];return x?klokke(Date.now()-x.s):'0:00'}
+setInterval(()=>{const k=$('[data-tick=kort]'),t=$('[data-tick=tid]');if(k)k.textContent=rieKort();if(t)t.textContent=rieTid()},1000);
+setInterval(()=>{if(view==='rier')render()},60000);
+function vRier(){
+  const l=rier(),nu=rieNaa(l),sis=l[l.length-1],lang=sis&&!nu&&Date.now()-sis.s>72e5;
+  const h1=l.filter(x=>Date.now()-x.s<=36e5),snitt=a=>a.length?varer(a.reduce((t,x)=>t+x,0)/a.length):'–';
+  const dur=h1.filter(x=>x.e).map(x=>x.e-x.s),gap=h1.slice(1).map(x=>x.gap).filter(Boolean);
+  let h=`<section class="pg">${fodenTop()}<div class="bal ri"><p>${nu?'Rien har vart i':sis&&!lang?'Siden forrige ri startet':'Trykk når rien starter'}</p><b${nu||sis&&!lang?' data-tick="tid"':''}>${nu||sis&&!lang?rieTid():'0:00'}</b></div>`;
+  h+=nu?`<button class="btn xl" data-a="ri-stopp">Rien er over</button><button class="more" data-a="ri-del" data-k="${esc(nu.ids.join(' '))}">Feiltrykk, slett denne rien</button>`:`<button class="btn y xl" data-a="ri-start">Rien starter</button>`;
+  h+=`<div><h2 style="margin-bottom:8px">Siste timen</h2><div class="stats"><div><span>Antall</span><span class="big">${h1.length}</span></div><div><span>Varer i snitt</span><span class="big">${snitt(dur)}</span></div><div><span>Mellom hver</span><span class="big">${snitt(gap)}</span></div></div></div>`;
+  h+=ringKnapp();
+  h+=`<div class="card"><b>Ring føden når</b><p>riene kommer hvert 5.–6. minutt, eller når dere er usikre. Ring tidligere hvis dere har lang vei eller har hatt en rask fødsel før.</p><b>Ring med en gang hvis</b><p>vannet går, det kommer frisk blødning, magen er hard med smerter som ikke gir seg, babyen beveger seg mindre enn vanlig, eller riene starter før termin.</p><p class="note">Har føden gitt dere andre råd, følger dere dem. Ring 113 hvis det haster.</p></div>`;
+  if(l.length){const alle=l.slice().reverse(),vis=alle.slice(0,40);
+    h+=`<div><h2>Riene</h2>${vis.map(x=>{const d=new Date(x.s),t=ymd(d)===ymd(today());return`<div class="sp"><span><b>${t?'':dm(d)+' '}kl. ${hm2(d)}</b> ${x.e?'varte '+varer(x.e-x.s):x===nu?'pågår':'ikke stoppet'}${x.gap?`<br><span class="note">${varer(x.gap)} etter forrige</span>`:''}</span><button class="x" data-a="ri-del" data-k="${esc(x.ids.join(' '))}" aria-label="Slett rien kl. ${hm2(d)}">${ic('kryss',18)}</button></div>`}).join('')}${alle.length>vis.length?`<p class="note" style="padding-top:8px">Viser de siste ${vis.length} av ${alle.length}.</p>`:''}<button class="btn g s" data-a="ri-nullstill" style="margin-top:14px">Slett alle rier</button></div>`}
+  return h+`</section>`;
+}
+function rieKlikk(a,k){
+  const l=rier(),nu=rieNaa(l),lagre=items=>write('settings','rier',{items},'update');
+  if(a==='ri-start'){if(!nu)lagre({[Date.now().toString(36)+Math.random().toString(36).slice(2,5)]:{s:Date.now(),e:0}})}
+  else if(a==='ri-stopp'){if(nu){const e=Date.now();lagre(Object.fromEntries(nu.ids.map(i=>[i,{e}])))}}
+  else if(a==='ri-del'){const ids=k.split(' '),old=Object.fromEntries(ids.map(i=>[i,S.settings.rier?.items?.[i]]).filter(x=>x[1]));lagre(Object.fromEntries(ids.map(i=>[i,null])));toast('Rien er slettet',['Angre',()=>lagre(old)])}
+  else if(a==='ri-nullstill'){const old=S.settings.rier;write('settings','rier',{items:{}},'set');toast('Alle rier er slettet',['Angre',()=>write('settings','rier',old,'set')])}
+}
 /* ---------- Dere to: fordeling og innstillinger ---------- */
 /* Minutter per uke for hver av dere. «Begge» deles likt. */
 function vDere(){
@@ -1044,6 +1113,8 @@ document.addEventListener('click',async e=>{
   else if(a==='step')b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   else if(a==='tine'){const d=ymd(today());write('checks','tine',{items:{[d]:!S.checks.tine?.items?.[d]}},'update')}
   else if(a==='okt'){write('checks','gjesterom',{items:{[k]:true}},'update');toast('Økta er gjort',['Angre',()=>write('checks','gjesterom',{items:{[k]:false}},'update')])}
+  else if(a==='fseg')location.hash=k;
+  else if(a.startsWith('ri-'))rieKlikk(a,k);
   else if(a==='cf'){choreFilter=k;render(true)}
   else if(a==='goshop'){shopKind='u';wOff=0}
   else if(a==='roomall'){roomAll[k]=!roomAll[k];render(true)}
@@ -1088,6 +1159,7 @@ document.addEventListener('submit',e=>{
     if(recForm.day&&!f.dataset.id){setDay(recForm.day,rid);recForm.day=''}
     toast(f.dataset.id?'Oppskriften er lagret':'Oppskriften er lagt inn og kan komme med i nye planer');
   }
+  if(f.dataset.f==='tlf'){dOpen.tlf=false;write('settings','foden',{tlf:v.t.replace(/[^\d+]/g,'')},'update').then(()=>toast('Lagret'))}
   if(f.dataset.f==='extra'&&v.n.trim())write('extras',id,{n:v.n.trim(),c:Number(v.c)||0,list:f.dataset.l,done:false},'set');
   if(f.dataset.f==='chore'&&v.n.trim())write('chores','c'+id,{n:v.n.trim(),f:Number(v.f),r:v.r||'annet',custom:true,w:2},'set');
   if(f.dataset.f==='spend'&&Number(v.a)>0)write('spend',id,{a:Number(v.a),t:['u','m','a'].includes(v.t)?v.t:'u',n:v.n.trim(),d:v.d||ymd(today()),by:meName()},'set').then(()=>toast('Lagret'));
